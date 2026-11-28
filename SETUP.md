@@ -147,6 +147,7 @@ GitHub 저장소가 기준이다. install.sh가 등록한 훅이 `sync.sh`를 �
 | 경로 | 쓰임 |
 |---|---|
 | `local/overlay/<키트 경로>` | 그 키트 파일 끝에 덧붙일 내용. 예: `local/overlay/project-template/.claude/agents/be-api.md`는 `init-project.sh`가 만드는 프로젝트의 `.claude/agents/be-api.md`에, `local/overlay/global/skills/harness-optimize/SKILL.md`는 `~/.claude/skills/harness-optimize/SKILL.md`에 붙는다 |
+| `local/skills/<이름>/` | 새 프로젝트에 함께 복사할 이 PC 전용 외부 스킬(예: graphify). `init-project.sh`가 프로젝트 `.claude/skills/`에 넣는다 |
 | `local/permissions.json` | 이 PC에만 넣을 권한 규칙·env. 형식은 `global/settings/permissions.json`과 같다 |
 
 - sync가 `~/.claude`에 설치할 때 `<!-- local-overlay -->` 블록으로 덧붙이고, 저장소로 올릴 때는 그 블록을 떼고 올린다. 블록 안 내용은 `~/.claude`에서 고치지 말고 `local/overlay/`에서 고친다 (다음 동기화 때 덮어쓴다).

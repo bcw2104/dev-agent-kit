@@ -50,6 +50,13 @@ for d in "$TEMPLATE"/.claude/skills/*/; do
   if [ -e "$TARGET/$rel" ]; then echo "! $rel/이 이미 있어 그대로 두었다"
   else cp -R "$d" "$TARGET/$rel"; add_overlay "$rel/SKILL.md" "$TARGET/$rel/SKILL.md"; echo "+ $rel/"; fi
 done
+# 이 PC에서만 쓰는 외부 스킬(local/skills/, git 제외. 예: graphify)도 프로젝트에 복사한다
+for d in "$KIT_DIR"/local/skills/*/; do
+  [ -d "$d" ] || continue
+  rel=".claude/skills/$(basename "$d")"
+  if [ -e "$TARGET/$rel" ]; then echo "! $rel/이 이미 있어 그대로 두었다"
+  else cp -R "$d" "$TARGET/$rel"; echo "+ $rel/ (local)"; fi
+done
 
 for d in "$TEMPLATE"/docs/*/; do
   name="$(basename "$d")"
