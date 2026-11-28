@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dev Agent Kit 설치 스크립트
-# - 에이전트·스킬·비용 확인 규칙을 사용자 범위(~/.claude)에 설치한다 (sync.sh로 처리).
+# - 전역 스킬(/harness-optimize)·비용 확인 규칙·가드 훅을 사용자 범위(~/.claude)에 설치한다 (sync.sh로 처리). 에이전트는 init-project.sh가 프로젝트마다 복사한다.
 # - Claude Code 세션 시작·종료 때 sync.sh가 자동 실행되도록 훅을 등록한다.
 #   그러면 어느 PC에서 에이전트를 고쳐도 저장소를 거쳐 다른 PC에 반영된다.
 # - 내용이 다른 기존 파일은 ~/.claude/backup-dev-company-{시각}/ 에 백업한다.
@@ -60,6 +60,6 @@ fi
 
 echo
 echo "== 완료"
-$WITH_HOOKS || echo "- 자동 동기화 없음: 에이전트를 고친 뒤 ./sync.sh 를 직접 실행한다"
+$WITH_HOOKS || echo "- 자동 동기화 없음: 키트를 받은 뒤 ./sync.sh 를 직접 실행한다"
 echo "- 프로젝트 적용: ./init-project.sh <프로젝트 경로>"
-echo "- Claude Code를 재시작하면 /agents 에 에이전트가 표시된다"
+echo "- 에이전트는 프로젝트에 적용할 때 복사된다: ./init-project.sh <프로젝트 경로> 또는 그 프로젝트에서 /agent-template"

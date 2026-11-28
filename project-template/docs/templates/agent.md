@@ -10,7 +10,7 @@ model: opus
 <!--
 프로젝트 전용 에이전트 템플릿 (CLAUDE.md 1장 "프로젝트 전용 에이전트", 세부 규칙은 docs/templates/project-agents.md)
 - 이 파일을 .claude/agents/{이름}.md 로 복사해서 채운다. docs/templates/ 에 있는 이 원본은 고치지 않는다.
-- 공통 에이전트를 교체하는 경우: 이 템플릿 대신 ~/.claude/agents/{같은 이름}.md 를 복사해서 시작하고, 바꿀 부분만 고친다.
+- 공통 에이전트를 고치는 경우에는 이 템플릿을 쓰지 말고 .claude/agents/{그 이름}.md 를 바로 고친다.
 - 백엔드 역할이면 frontmatter에 백엔드 규칙 스킬을 고정하지 말고, 본문에 "`docs/rules/stack.md` '백엔드 규칙 스킬 고르기'대로 규칙 스킬을 불러온다"를 넣는다 (Spring·Python 프로젝트 모두에서 맞는 스킬을 쓰게).
 - tools: 필요한 것만 남긴다. 문서만 쓰는 역할이면 Bash를 빼도 된다. Agent는 넣지 않는다 (위임은 PM만 한다).
 - 지침은 평이한 문장으로 쓴다. Claude가 이미 아는 일반 지식(정규화, OWASP 등)은 적지 말고 이 팀만의 결정과 기준만 적는다.

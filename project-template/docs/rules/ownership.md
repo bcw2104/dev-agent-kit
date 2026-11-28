@@ -15,7 +15,7 @@
 | `docs/db/`, `backend/src/main/resources/db/migration/` | dba |
 | `docs/adr/{NNNN}-{주제}.md` | PM이 위임할 때 번호·파일 이름을 지정한 담당 (0단계 ADR은 PM). 규칙은 `docs/rules/handoff.md`의 "ADR" |
 | 프로젝트 루트 `README.md` (프로젝트 소개, 실행 방법) | PM |
-| `docs/rules/` (부서별 규칙), `.claude/office.json` (agent-office 부서 배치) | PM (이 운영 규칙의 일부라 바꾸려면 CEO 승인) |
+| `docs/rules/` (부서별 규칙), `.claude/agents/`, `.claude/skills/` (에이전트 정의·규칙 스킬), `.claude/office.json` (agent-office 부서 배치) | PM (이 운영 규칙의 일부라 바꾸려면 CEO 승인) |
 | `docs/handoff/{feature}/README.md` (진행판) | PM |
 | `docs/handoff/README.md` (인수인계 지도, 새 세션은 여기부터), `docs/handoff/_archive.md` (끝난 기록 보관, 회고용 — 작업 중에는 읽지 않는다) | PM |
 | `docs/handoff/{feature}/{NN}-{에이전트}.md` | 그 리포트를 쓴 에이전트 (모든 에이전트가 자기 리포트를 쓴다) |

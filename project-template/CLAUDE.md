@@ -24,7 +24,7 @@
 <!-- 프로젝트 전용 에이전트를 만들면 위 표에 행을 추가한다 -->
 
 ### 프로젝트 전용 에이전트
-이 프로젝트에만 필요한 에이전트는 `.claude/agents/`에 두고 `docs/templates/project-agents.md` 절차를 따른다 (만들기·교체는 CEO 승인). 등록하지 않은 에이전트에는 위임하지 않는다.
+위 12개는 키트에서 이 프로젝트로 복사한 것이라 이 저장소의 파일이다(키트 변경이 자동 반영되지 않는다). 이 프로젝트에만 필요한 에이전트도 `.claude/agents/`에 두고 `docs/templates/project-agents.md` 절차를 따른다 (만들기·교체는 CEO 승인). 등록하지 않은 에이전트에는 위임하지 않는다.
 
 ## 2. 작업 흐름
 
@@ -121,7 +121,7 @@ PM이 1단계 전에 규모와 근거를 진행판 맨 위에 적는다. 애매�
 - 인수인계 지도는 기능마다 지금 단계와 다음 할 일 한 줄만 둔다. 끝난 항목과 지난 기록은 단계가 끝날 때마다 `docs/handoff/_archive.md` 맨 위로 옮긴다. `_archive.md`는 회고 때만 연다. 진행판과 리포트는 원본이라 옮기거나 지우지 않는다.
 
 ### CEO 지침을 키트에도 반영
-CEO의 새 지침이 이 프로젝트 한정이 아니면(세션·기록 관리, CI, 위임 방식 등) 키트 저장소 `dev-company-kit`에도 프로젝트 고유 이름을 뺀 같은 문구로 넣고 커밋·push까지 한다(따로 묻지 않음). PM 규칙은 `project-template/CLAUDE.md`, 에이전트 규칙은 `project-template/docs/rules/`, 에이전트 정의는 `global/agents/`, 외부 플러그인 관련은 `local/overlay/`. 보고에 키트 커밋 해시를 적는다.
+CEO의 새 지침이 이 프로젝트 한정이 아니면(세션·기록 관리, CI, 위임 방식 등) 키트 저장소 `dev-company-kit`에도 프로젝트 고유 이름을 뺀 같은 문구로 넣고 커밋·push까지 한다(따로 묻지 않음). PM 규칙은 `project-template/CLAUDE.md`, 에이전트 규칙은 `project-template/docs/rules/`, 에이전트 정의는 `project-template/.claude/agents/`, 외부 플러그인 관련은 `local/overlay/`. 보고에 키트 커밋 해시를 적는다.
 
 ## 7. 승인 규칙
 

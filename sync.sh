@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Dev Agent Kit 양방향 동기화
-# - 이 PC의 ~/.claude/agents, ~/.claude/skills 변경을 키트 저장소(global/)로 올리고 commit/push한다.
+# - 전역(~/.claude)에 두는 키트 스킬(KIT_SKILLS) 변경을 키트 저장소(global/)로 올리고 commit/push한다.
 # - 저장소의 최신 내용을 pull해서 ~/.claude에 반영한다. 다른 PC에서 지운 파일은 여기서도 지운다.
+# - 공통 에이전트·규칙 스킬은 전역에 두지 않는다 (init-project.sh가 프로젝트마다 복사). 예전에 전역에 설치한 사본은 백업 후 지운다.
 # - 권한 규칙(global/settings/permissions.json: ask·allow·remove)과 env 를 settings.json에 병합한다.
 # install.sh가 Claude Code 세션 시작(SessionStart)과 종료(SessionEnd) 훅으로 등록한다.
 # 저장소가 공개일 수 있으므로 push는 확인한 뒤에만 한다: 평소에는 로컬에 커밋만 하고 "push 대기"를 알린다.
@@ -15,7 +16,7 @@ set -uo pipefail
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SRC="$KIT_DIR/global"
-DIRS="agents skills"
+DIRS="skills"
 STATE="$CLAUDE_DIR/.dev-company-sync"
 MANIFEST="$STATE/manifest"
 LOCK="$STATE/lock"
@@ -71,10 +72,10 @@ strip_overlay() {  # stdin에서 덧붙임 블록과 그 앞에 붙인 빈 줄 �
 # 저장소 쪽 해시는 ~/.claude에 실제로 설치될 내용(덧붙임 포함) 기준
 src_hash() { if [ -f "$SRC/$1" ]; then compose "$1" | git hash-object --stdin; else echo "-"; fi; }
 base_of() { [ -f "$MANIFEST" ] && awk -F'\t' -v p="$1" '$2==p {print $1; exit}' "$MANIFEST"; }
-# 스킬은 키트 자체 스킬만 동기화한다. 플러그인·외부에서 설치한 스킬(skills/synced 포함)은 공개 저장소에 올리지 않고 로컬에서 지우지도 않는다
-# 새 자체 스킬을 만들면 여기에 이름을 추가한다
-KIT_SKILLS="spring-conventions frontend-conventions python-conventions harness-optimize"
-kit_only() { grep -E "^(agents/|skills/($(echo $KIT_SKILLS | tr ' ' '|'))/)" || true; }
+# 전역에 두는 키트 자체 스킬만 동기화한다. 플러그인·외부에서 설치한 스킬(skills/synced 포함)은 공개 저장소에 올리지 않고 로컬에서 지우지도 않는다
+# 전역에 둘 새 자체 스킬을 만들면 여기에 이름을 추가한다 (프로젝트별 규칙 스킬은 project-template/.claude/skills/)
+KIT_SKILLS="harness-optimize"
+kit_only() { grep -E "^skills/($(echo $KIT_SKILLS | tr ' ' '|'))/" || true; }
 list_files() {  # $1 아래 agents/, skills/의 파일을 상대 경로로 나열
   local d
   for d in $DIRS; do
@@ -167,6 +168,17 @@ while IFS= read -r p; do
   fi
 done < <( { list_files "$SRC"; manifest_paths; } | sort -u )
 [ -d "$CLAUDE_DIR/skills" ] && find "$CLAUDE_DIR/skills" -mindepth 1 -type d -empty -delete 2>/dev/null
+
+# 예전에 전역에 설치했지만 이제 프로젝트별로 복사하는 키트 파일(공통 에이전트, 규칙 스킬)은 백업 후 지운다
+# manifest에 남은 경로 중 키트가 project-template/.claude로 옮긴 파일만 지운다. 사용자가 따로 둔 전역 에이전트·스킬은 건드리지 않는다
+moved_paths() { (cd "$KIT_DIR/project-template/.claude" 2>/dev/null && find agents skills -type f ! -name .DS_Store 2>/dev/null) || true; echo /; }
+if [ -f "$MANIFEST" ]; then
+  while IFS= read -r p; do
+    [ -n "$p" ] && [ -f "$CLAUDE_DIR/$p" ] || continue
+    backup_local "$p"; rm -f "$CLAUDE_DIR/$p"; REMOVED=$((REMOVED + 1)); log "  - (전역에서 뺌, 프로젝트에 복사해 쓴다) $p"
+  done < <(cut -f2 "$MANIFEST" | grep -x -F -f <(moved_paths))
+  [ -d "$CLAUDE_DIR/skills" ] && find "$CLAUDE_DIR/skills" -mindepth 1 -type d -empty -delete 2>/dev/null
+fi
 
 # 다음 동기화의 기준점: 지금 저장소(=이 PC) 상태
 TMP="$MANIFEST.tmp"; : > "$TMP"

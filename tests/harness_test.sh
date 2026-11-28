@@ -17,25 +17,31 @@ const errors = [];
 const fail = (msg) => errors.push(msg);
 
 const docs = [...walk("global"), ...walk("project-template"), "SETUP.md", "README.md"];
-const skills = ls("global/skills").filter((d) => fs.existsSync(path.join(root, "global/skills", d, "SKILL.md")));
-const agents = ls("global/agents").filter((f) => f.endsWith(".md"));
+// 공통 에이전트·규칙 스킬은 project-template/.claude/에 두고 init-project.sh가 프로젝트로 복사한다. global/skills는 전역에 두는 스킬
+const AG = "project-template/.claude/agents", PSK = "project-template/.claude/skills";
+const hasSkill = (d) => (x) => fs.existsSync(path.join(root, d, x, "SKILL.md"));
+const globalSkills = ls("global/skills").filter(hasSkill("global/skills"));
+const projectSkills = ls(PSK).filter(hasSkill(PSK));
+const skills = [...globalSkills, ...projectSkills];
+const skillPath = (s) => (globalSkills.includes(s) ? "global/skills" : PSK) + `/${s}/SKILL.md`;
+const agents = ls(AG).filter((f) => f.endsWith(".md"));
 
 // 1. 에이전트 frontmatter: 이름이 파일명과 같고, 필수 키가 있고, skills가 실제 스킬이다
 for (const f of agents) {
-  const m = read(`global/agents/${f}`).match(/^---\n([\s\S]*?)\n---/);
+  const m = read(`${AG}/${f}`).match(/^---\n([\s\S]*?)\n---/);
   if (!m) { fail(`${f}: frontmatter 없음`); continue; }
   const fm = Object.fromEntries(m[1].split("\n").map((l) => l.split(/:\s(.*)/s).slice(0, 2)));
   if (fm.name !== f.replace(/\.md$/, "")) fail(`${f}: name(${fm.name})이 파일 이름과 다름`);
   for (const k of ["description", "tools", "model"]) if (!fm[k]) fail(`${f}: ${k} 없음`);
   for (const s of (fm.skills || "").split(",").map((x) => x.trim()).filter(Boolean))
-    if (!skills.includes(s)) fail(`${f}: skills의 ${s}가 global/skills에 없음`);
+    if (!projectSkills.includes(s)) fail(`${f}: skills의 ${s}가 ${PSK}에 없음 (프로젝트로 함께 복사돼야 한다)`);
 }
 
 // 1-1. 키트 에이전트는 CLAUDE.md를 받지 않는다(omitClaudeMd). 대신 "먼저 읽을 규칙"의 docs/rules 파일이 템플릿에 있어야 하고,
 //      본문이 CLAUDE.md를 근거로 삼으면 안 된다 (받지 않는 파일이라 그 규칙을 모른다)
 const readLists = {};
 for (const f of agents) {
-  const t = read(`global/agents/${f}`);
+  const t = read(`${AG}/${f}`);
   if (!/^omitClaudeMd: true$/m.test(t.split(/\n---/)[0])) fail(`${f}: frontmatter에 omitClaudeMd: true 없음`);
   const sec = (t.match(/## 먼저 읽을 규칙\n([^\n]*)/) || [, ""])[1];
   const list = [...sec.matchAll(/`(docs\/rules\/[a-z0-9-]+\.md)`/g)].map((m) => m[1]);
@@ -54,15 +60,15 @@ for (const p of ls("project-template/docs/rules")) if (!claudeMd.includes(`@docs
 
 // 2. sync.sh의 KIT_SKILLS와 global/skills가 같다 (빠지면 그 스킬은 동기화되지 않는다)
 const kit = (read("sync.sh").match(/^KIT_SKILLS="([^"]*)"/m) || [, ""])[1].split(/\s+/).filter(Boolean);
-for (const s of skills) if (!kit.includes(s)) fail(`sync.sh KIT_SKILLS에 ${s} 없음`);
-for (const s of kit) if (!skills.includes(s)) fail(`sync.sh KIT_SKILLS의 ${s}가 global/skills에 없음`);
+for (const s of globalSkills) if (!kit.includes(s)) fail(`sync.sh KIT_SKILLS에 ${s} 없음`);
+for (const s of kit) if (!globalSkills.includes(s)) fail(`sync.sh KIT_SKILLS의 ${s}가 global/skills에 없음`);
 
 // 2-1. 가드 훅의 키트 에이전트 목록이 global/agents와 같다 (빠지면 그 에이전트는 가드를 받지 않는다)
 const guardSrc = read("hooks/guard.js");
 const guarded = [...((guardSrc.match(/KIT_AGENTS = new Set\(\[([\s\S]*?)\]\)/) || [, ""])[1]).matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
 const names = agents.map((f) => f.replace(/\.md$/, ""));
 for (const a of names) if (!guarded.includes(a)) fail(`hooks/guard.js KIT_AGENTS에 ${a} 없음`);
-for (const a of guarded) if (!names.includes(a)) fail(`hooks/guard.js KIT_AGENTS의 ${a}가 global/agents에 없음`);
+for (const a of guarded) if (!names.includes(a)) fail(`hooks/guard.js KIT_AGENTS의 ${a}가 ${AG}에 없음`);
 
 // 3. 공개 저장소에는 외부 플러그인 스킬(plugin:skill) 이름을 두지 않는다. 그런 지시는 local/overlay(git 제외)에 둔다
 for (const f of docs) for (const [, s] of read(f).matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g))
@@ -77,7 +83,7 @@ if (fs.existsSync(ovRoot)) for (const p of walkAbs(ovRoot)) {
 
 // 4. "{스택}-conventions N장/N-N" 참조가 그 스킬의 절 번호로 있다
 const heads = {};
-for (const s of skills) heads[s] = new Set([...read(`global/skills/${s}/SKILL.md`).matchAll(/^#+\s*(\d+(?:-\d+)?)[.\s]/gm)].map((m) => m[1]));
+for (const s of skills) heads[s] = new Set([...read(skillPath(s)).matchAll(/^#+\s*(\d+(?:-\d+)?)[.\s]/gm)].map((m) => m[1]));
 for (const f of docs) for (const [, s, n] of read(f).matchAll(/([a-z]+-conventions)[^\n]{0,4}?"?\s?(\d+(?:-\d+)?)(?:장|[ .의)\]"])/g))
   if (heads[s] && !heads[s].has(n)) fail(`${f}: ${s} ${n}장이 없음`);
 
@@ -105,7 +111,7 @@ try {
   const office = JSON.parse(read("project-template/.claude/office.json"));
   const seated = (office.teams || []).flatMap((t) => t.agents || []);
   for (const a of names) if (seated.filter((x) => x === a).length !== 1) fail(`office.json: ${a}가 부서 ${seated.filter((x) => x === a).length}곳에 있음 (1곳이어야 함)`);
-  for (const a of seated) if (!names.includes(a)) fail(`office.json: 부서의 ${a}가 global/agents에 없음`);
+  for (const a of seated) if (!names.includes(a)) fail(`office.json: 부서의 ${a}가 ${AG}에 없음`);
   for (const [key, refs] of Object.entries(office.docs || {})) {
     if (key.startsWith("agent:") && !names.includes(key.slice(6))) fail(`office.json: docs의 ${key} 에이전트가 없음`);
     // 패널에 보이는 규칙은 그 에이전트가 실제로 읽는 규칙이어야 한다

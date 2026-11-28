@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 프로젝트에 개발회사 운영 규칙(CLAUDE.md)과 인수인계 문서 폴더(docs/)를 적용한다.
+# 프로젝트에 개발회사 운영 규칙(CLAUDE.md), 공통 에이전트·규칙 스킬(.claude/), 인수인계 문서 폴더(docs/)를 복사한다.
 # 기존 파일은 덮어쓰지 않는다.
 # 사용법: ./init-project.sh <프로젝트 경로>
 set -euo pipefail
@@ -37,6 +37,19 @@ else
   cp "$TEMPLATE/.claude/office.json" "$TARGET/.claude/office.json"
   echo "+ .claude/office.json"
 fi
+
+# 공통 에이전트·규칙 스킬을 프로젝트에 복사한다 (전역 공유가 아니라 프로젝트별 사본. 키트가 바뀌어도 자동 반영되지 않는다)
+mkdir -p "$TARGET/.claude/agents" "$TARGET/.claude/skills"
+for f in "$TEMPLATE"/.claude/agents/*.md; do
+  rel=".claude/agents/$(basename "$f")"
+  if [ -e "$TARGET/$rel" ]; then echo "! $rel이 이미 있어 그대로 두었다"
+  else cp "$f" "$TARGET/$rel"; add_overlay "$rel" "$TARGET/$rel"; echo "+ $rel"; fi
+done
+for d in "$TEMPLATE"/.claude/skills/*/; do
+  rel=".claude/skills/$(basename "$d")"
+  if [ -e "$TARGET/$rel" ]; then echo "! $rel/이 이미 있어 그대로 두었다"
+  else cp -R "$d" "$TARGET/$rel"; add_overlay "$rel/SKILL.md" "$TARGET/$rel/SKILL.md"; echo "+ $rel/"; fi
+done
 
 for d in "$TEMPLATE"/docs/*/; do
   name="$(basename "$d")"
