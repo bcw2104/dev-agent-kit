@@ -1,8 +1,10 @@
 # 소유권
 
-모든 에이전트가 따른다. 자기 소유 영역만 수정하고, 다른 영역 변경은 리포트의 "요청 사항"으로 넘긴다.
+모든 에이전트가 따른다. **소유 영역의 기준은 이 표 하나다** (에이전트 정의에는 경로를 다시 적지 않는다. 저장소 구조가 다르면 이 표만 고친다).
 
-에이전트는 **자기 소유 영역만 수정**한다 (security-reviewer·planning-researcher·planning-spec은 키트의 가드 훅이 소유 영역 밖 Edit/Write를 막는다. 나머지 역할은 이 규칙으로 지킨다). 다른 영역 변경이 필요하면 직접 고치지 않고 "요청 사항"으로 PM에게 반환한다. 표에 없는 파일이 필요하면 PM이 담당을 정하고 진행판에 기록한다.
+- 자기 행의 영역만 수정하고, 나머지는 읽기만 한다. 다른 영역 변경이 필요하면 리포트의 "요청 사항"에 `[담당] 내용`으로 넘긴다. 표에 없는 파일이 필요하면 PM이 담당을 정하고 진행판에 적는다.
+- 다른 담당이 자기 영역의 의존성·설정 추가를 요청하면 검토해서 반영한다.
+- security-reviewer·planning-researcher·planning-spec의 영역 밖 Edit/Write는 가드 훅이 막는다.
 
 | 영역 | 소유자 |
 |---|---|
@@ -24,7 +26,7 @@
 | `backend/.../domain/{domain}/entity/`, `repository/`(`query/` 포함), `mapper/`, `service/`, `exception/` | be-domain |
 | `backend/src/main/resources/mapper/` (MyBatis XML) | be-domain |
 | `backend/src/test/` (test 리소스 포함) | be-reviewer |
-| `frontend/` 설정·진입점 (`package.json`, lockfile, `vite.config.ts`, `tsconfig*`, ESLint, `index.html`, `src/main.ts(x)`, `.env.development`, `.env.example`, 프론트 `.gitignore`), `frontend/public/` | fe-feature (테스트 도구 devDependencies는 fe-reviewer가 직접 추가) |
+| `frontend/` 설정·진입점 (`package.json`, lockfile, `vite.config.ts`, `tsconfig*`, ESLint, `index.html`, `src/main.ts(x)`, `.env.development`, `.env.example`, 프론트 `.gitignore`), `frontend/public/` | fe-feature (테스트 도구 devDependencies는 fe-reviewer가 직접 추가. `msw`는 개발 mock에도 쓰므로 fe-feature가 설치) |
 | `frontend/src/app/`, `features/`, `shared/api/`, `shared/hooks/`, `shared/lib/`, `mocks/` | fe-feature |
 | `frontend/src/shared/ui/` (`layout/` 포함), `shared/styles/`, 디자인 토큰 | fe-design-system (예외: 0단계 0-3에 fe-feature가 `shared/styles/global.css` **빈 파일만** 만들어 `main.ts(x)`에서 import한다. 그 뒤 내용과 파일은 fe-design-system 소유) |
 | `frontend/**/*.test.ts(x)`, `frontend/src/test/`, `frontend/vitest.config.ts` | fe-reviewer |

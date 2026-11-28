@@ -13,6 +13,6 @@ CLAUDE.md 1장 조직표의 12개는 모든 프로젝트가 함께 쓰는 **공�
   - 2장 작업 흐름에서 투입 시점 (기존 단계 중 어디에 끼는지)
   - `.claude/office.json`의 맞는 부서(`teams`)에 이름 추가 (agent-office에서 그 부서 방에 앉는다. 새 부서면 팀을 하나 더 만든다)
   - `docs/rules/ownership.md` 표에 소유 영역 추가. 기존 담당의 영역을 떼어 오면 그 행도 함께 고쳐 겹치지 않게 한다
-- **공통 규칙은 그대로 따른다**: frontmatter에 `omitClaudeMd: true`를 두고, "먼저 읽을 규칙"에 `docs/rules/basics.md`·`ownership.md`·`handoff.md`(리뷰 역할이면 `review.md`, 기술 작업이면 `stack.md`)를 넣는다. 금지 규칙(비용 승인 포함), 리포트 형식, 판정 기준이 그 파일들에 있다. 코드 규칙 스킬도 공통 에이전트와 같이 쓴다. 템플릿에 이 내용이 들어 있다.
+- **공통 규칙은 그대로 따른다**: frontmatter에 `omitClaudeMd: true`를 두고, "먼저 읽을 규칙"에 `docs/rules/basics.md`·`ownership.md`·`handoff.md`(리뷰 역할이면 `review.md`, 기술 작업이면 `stack.md`)를 넣는다. 금지 규칙(비용 승인 포함), 소유권, 리포트 형식, 판정 기준이 그 파일들에 있으니 에이전트 본문에 다시 적지 않는다.
 - 프로젝트 전용 스킬이 필요하면 `.claude/skills/{이름}/SKILL.md`에 둔다 (같은 원칙).
 - **가드 훅은 공통 12개 이름에만 적용된다.** 새 이름의 전용 에이전트는 git 금지(브랜치 조작·force push 등)와 쓰기 범위가 훅으로 막히지 않고 "하지 않는 일" 지침으로만 지켜진다. 같은 이름으로 교체한 에이전트는 훅이 그대로 적용된다(커밋 여부도 원래 이름 기준).

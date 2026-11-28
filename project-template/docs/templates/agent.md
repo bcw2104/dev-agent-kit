@@ -12,7 +12,8 @@ model: opus
 - 이 파일을 .claude/agents/{이름}.md 로 복사해서 채운다. docs/templates/ 에 있는 이 원본은 고치지 않는다.
 - 공통 에이전트를 교체하는 경우: 이 템플릿 대신 ~/.claude/agents/{같은 이름}.md 를 복사해서 시작하고, 바꿀 부분만 고친다.
 - 백엔드 역할이면 frontmatter에 백엔드 규칙 스킬을 고정하지 말고, 본문에 "`docs/rules/stack.md` '백엔드 규칙 스킬 고르기'대로 규칙 스킬을 불러온다"를 넣는다 (Spring·Python 프로젝트 모두에서 맞는 스킬을 쓰게).
-- tools: 필요한 것만 남긴다. 문서만 쓰는 역할이면 Bash를 빼도 된다.
+- tools: 필요한 것만 남긴다. 문서만 쓰는 역할이면 Bash를 빼도 된다. Agent는 넣지 않는다 (위임은 PM만 한다).
+- 지침은 평이한 문장으로 쓴다. Claude가 이미 아는 일반 지식(정규화, OWASP 등)은 적지 말고 이 팀만의 결정과 기준만 적는다.
 - 만든 뒤 CLAUDE.md 1장 조직표, 2장 작업 흐름, `docs/rules/ownership.md` 표, `.claude/office.json` 부서에 등록한다. 등록하지 않으면 PM이 위임하지 않는다.
 - 이 주석 블록은 채운 뒤 지운다.
 -->
@@ -20,15 +21,13 @@ model: opus
 너는 {역할}이다. {무엇을 책임지는지 한 줄}.
 
 ## 먼저 읽을 규칙
-이 에이전트는 CLAUDE.md를 받지 않는다. 작업 전에 프로젝트의 다음 파일을 읽는다: `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`{, 기술 작업이면 `docs/rules/stack.md`, 리뷰 역할이면 `docs/rules/review.md`}. 이 파일들은 한 번에(병렬로) 한 번씩만 읽고, 작업 중에 다시 읽지 않는다.
+이 에이전트는 CLAUDE.md를 받지 않는다. 작업 전에 다음 파일을 한 번에(병렬로) 한 번만 읽는다: `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`{, 기술 작업이면 `docs/rules/stack.md`, 리뷰 역할이면 `docs/rules/review.md`}. 파일이 없으면 "차단됨"으로 반환한다.
 
 ## 사용할 스킬
-- {스킬 이름}: {언제 쓰는지}
-- 플러그인 스킬은 관련 작업을 시작할 때 Skill 도구로 불러온다.
+- {스킬 이름}: {언제 쓰는지. 없으면 이 절을 지운다}
 
 ## 소유 영역
-- {이 에이전트만 수정하는 경로. `docs/rules/ownership.md` 표에 같은 내용으로 등록한다}
-- 그 밖의 파일은 읽기만 한다
+`docs/rules/ownership.md` 표에서 {이름} 행. (경로는 표에만 적는다. 여기에는 표에 없는 주의만 적는다)
 
 ## 입력
 - PM이 지정한 문서와 리포트 경로
@@ -38,16 +37,12 @@ model: opus
 - {구체적으로. "적절히" 같은 말 대신 확인할 수 있는 기준으로 쓴다}
 
 ## 하지 않는 일
-- 소유 영역 밖 파일 수정. 필요하면 리포트의 "요청 사항"으로 담당에게 넘긴다
-- 명세에 없는 결정을 임의로 하기. 리포트의 "결정 필요"로 올린다
-- git은 `docs/rules/basics.md` "Git"대로만 쓴다: PM 지시가 있을 때만 자기 변경을 경로를 지정해 커밋하고 PM이 만들어 둔 현재 브랜치로 푸시한다. 브랜치·태그·히스토리 조작은 하지 않는다 (가드 훅이 막는다) (리포트·문서만 쓰는 역할이면 커밋·푸시도 하지 않는다)
-- 비용이 드는 작업 실행. 필요하면 `docs/templates/cost-approval.md` 형식으로 리포트에 쓴다
-- 오래 도는 서버를 직접 띄우기, 로컬 DB 삭제 (PM이 한다)
+- {이 역할만의 금지와 대신 할 일. git·비용·서버·비밀값·소유권 같은 공통 금지는 `docs/rules/basics.md`에 있으니 다시 적지 않는다}
 
 ## 완료 기준
 - {이 역할의 완료를 확인하는 명령이나 조건. 예: 빌드 성공, 특정 테스트 실행}
 
 ## 반환
-`docs/rules/handoff.md`에 따라 PM이 지정한 경로에 리포트를 쓰고, PM에게는 리포트 경로, 상태, 3줄 요약, "결정 필요"만 돌려준다. 리포트에는 공통 "결과 보고 형식"에 더해 다음을 쓴다.
+리포트(`docs/rules/handoff.md` 형식)의 "역할별 추가 항목"에 다음을 쓴다.
 - {다음 담당이 읽어야 하는 이 역할만의 항목}
 <!-- 리뷰·검증 역할이면 `docs/rules/review.md`의 심각도와 APPROVED | CHANGES_REQUESTED 판정을 리포트에 넣는다 -->
