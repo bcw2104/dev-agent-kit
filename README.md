@@ -46,6 +46,10 @@ Windows는 Git Bash에서 같은 방법으로 세팅한다. 주의할 점은 SET
 
 운영 규칙과 작업 흐름은 `project-template/CLAUDE.md` 참고.
 
+## 하네스 최적화 명령
+
+어느 프로젝트에서든 `/harness-optimize`를 입력하면 그 프로젝트의 CLAUDE.md·규칙 문서·에이전트·스킬을 공식 가이드 기준으로 진단해 중복·불필요 문구를 정리하고, 파일별로 지운 것과 고친 것을 보고한다. 구조는 바꾸지 않는다. `/harness-optimize 진단만`은 보고만 한다. 사용자가 직접 입력할 때만 동작한다(`disable-model-invocation`).
+
 ## 라이선스
 
 MIT

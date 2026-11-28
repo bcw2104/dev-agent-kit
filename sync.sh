@@ -73,7 +73,7 @@ src_hash() { if [ -f "$SRC/$1" ]; then compose "$1" | git hash-object --stdin; e
 base_of() { [ -f "$MANIFEST" ] && awk -F'\t' -v p="$1" '$2==p {print $1; exit}' "$MANIFEST"; }
 # 스킬은 키트 자체 스킬만 동기화한다. 플러그인·외부에서 설치한 스킬(skills/synced 포함)은 공개 저장소에 올리지 않고 로컬에서 지우지도 않는다
 # 새 자체 스킬을 만들면 여기에 이름을 추가한다
-KIT_SKILLS="spring-conventions frontend-conventions python-conventions"
+KIT_SKILLS="spring-conventions frontend-conventions python-conventions harness-optimize"
 kit_only() { grep -E "^(agents/|skills/($(echo $KIT_SKILLS | tr ' ' '|'))/)" || true; }
 list_files() {  # $1 아래 agents/, skills/의 파일을 상대 경로로 나열
   local d

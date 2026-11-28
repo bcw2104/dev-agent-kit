@@ -17,7 +17,7 @@ dev-agent-kit/
 ├── tests/                   # sync_test.sh(동기화), harness_test.sh(참조 정합성), guard_test.sh(가드 훅)
 ├── global/                  # 사용자 범위(~/.claude)에 설치되는 것
 │   ├── agents/              # 에이전트 12개
-│   ├── skills/              # spring-conventions, frontend-conventions, python-conventions
+│   ├── skills/              # spring-conventions, frontend-conventions, python-conventions, harness-optimize(/harness-optimize 명령)
 │   └── settings/            # 권한 규칙 permissions.json (ask: 확인 창, allow: 확인 없이 실행, remove: 지울 규칙)
 └── project-template/        # 프로젝트마다 복사되는 것
     ├── CLAUDE.md            # PM용 운영 규칙. docs/rules/를 @로 불러온다 (키트 에이전트는 CLAUDE.md를 받지 않고 필요한 docs/rules 파일만 읽는다)
@@ -61,7 +61,7 @@ chmod +x install.sh init-project.sh
 
 ## 2. 설치 확인
 
-- `ls ~/.claude/agents ~/.claude/skills`로 파일 12개와 스킬 3개를 확인한다.
+- `ls ~/.claude/agents ~/.claude/skills`로 파일 12개와 스킬 4개를 확인한다.
 - `~/.claude/settings.json`의 `permissions.ask`에 `Bash(terraform apply *)`, `Bash(docker push *)`와 같은 내용의 `PowerShell(...)` 규칙이, `permissions.allow`에 `Bash(git commit *)`, `Bash(git push *)`가 들어갔는지 확인한다.
 - `~/.claude/settings.json`의 `hooks.SessionStart`, `hooks.SessionEnd`에 `dev-company-kit sync` 명령이, `hooks.PreToolUse`에 `dev-company-kit guard` 명령이 하나씩 있는지 확인한다.
 - `./sync.sh`를 한 번 실행해 `커밋 0, 받음 0, 삭제 0`처럼 오류 없이 끝나는지 확인한다.
