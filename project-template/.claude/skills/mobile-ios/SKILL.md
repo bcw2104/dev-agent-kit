@@ -135,6 +135,7 @@ mobile-reviewer가 테스트를 쓴다.
 - Blocker: 토큰·쿠키·개인정보를 `UserDefaults`·평문 파일·로그에 저장, Release의 ATS 예외, 코드·설정의 비밀값, 데이터를 바꾸는 요청의 중복 방지 누락(`.disabled`만 있음), 네트워크·사용자 입력 경로의 강제 언래핑(`!`, `try!`), `#if DEBUG` 밖의 mock 코드
 - Major: 메인 액터 밖에서 UI 상태 변경, 메인 액터에서 막히는 작업(동기 I/O, `DispatchSemaphore` 대기), 클로저·`Task`의 강한 참조 순환(`self` 캡처), `@unchecked Sendable`·`nonisolated(unsafe)`로 동시성 경고 숨기기, View에서 직접 API 호출, 취소를 에러로 표시, 접근성 라벨 누락, 고정 pt 글꼴
 - Minor: 큰 View 분리, 이름, 중복
+- 슬롭 (`docs/rules/review.md` "슬롭 점검"의 이 스택 모습, Major): 테스트 대체가 필요 없는데 구현이 하나뿐인 `protocol`, 공통 View·스타일의 재구현, 에러를 무시하는 `do/catch`·`try?`, 필드만 옮기는 변환 타입, 쓰지 않는 View·extension
 
 ## 배포
 - 서명 인증서·프로비저닝 프로필·App Store Connect API 키는 저장소에 두지 않는다. 로컬 개발은 Xcode 자동 서명, CI 서명 정보는 infra가 GitHub secrets로 관리한다

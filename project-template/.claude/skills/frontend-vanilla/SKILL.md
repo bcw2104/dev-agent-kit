@@ -101,6 +101,7 @@ form.addEventListener('submit', (e) => {
 - Blocker: `innerHTML`·`insertAdjacentHTML`·`outerHTML`에 사용자·서버 데이터, `href`·`src`에 검증 없는 사용자 URL(`javascript:`), 데이터를 바꾸는 요청에 잠금 없음, 토큰을 `localStorage`·`sessionStorage`에 저장
 - Major: 컴포넌트에서 `fetch` 직접 호출, 화면 교체 후에도 남는 이벤트 리스너·구독·타이머(`destroy` 없음), 전역 변수·`window.*` 오염, 서버 데이터를 스토어에 복사, 루프 안에서 레이아웃 읽기·쓰기 반복(`offsetHeight` 읽고 `style` 쓰기, 강제 동기 레이아웃)
 - Minor: 매번 전체 다시 그리기(필요한 노드만 갱신 가능할 때), `DocumentFragment` 없이 노드를 하나씩 붙이는 긴 목록
+- 슬롭 (`docs/rules/review.md` "슬롭 점검"의 이 스택 모습, Major): `shared/lib`를 두고 기능마다 만든 상태 관리·라우터·이벤트 버스, 플랫폼 기능(`<dialog>`, `fetch`, `URLSearchParams`, `Intl`, `FormData`)으로 되는 일을 감싼 유틸, `shared/`에 있는 컴포넌트·헬퍼의 재구현, 쓰지 않는 export
 
 ## 배포
 - `frontend/Dockerfile`(infra): 빌드 단계 없이 `index.html`·`src/`·`shared/styles` 등 정적 파일을 정적 서버 이미지(예: `nginx:alpine`)로 서빙한다. `src/mocks/`, `src/test/`, `*.test.js`, `dev-server.js`는 복사하지 않는다(`.dockerignore`). 해시 라우터라 없는 경로 → `index.html` 폴백은 필요 없다. 백엔드가 정적 파일을 서빙하는 ADR이면 `frontend/Dockerfile` 없이 백엔드 이미지에 넣는다.

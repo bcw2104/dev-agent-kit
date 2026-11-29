@@ -234,6 +234,7 @@ class CursorPageResponse(CamelModel, Generic[T]): content, next_cursor (None이�
   - 예외를 삼킴, 명세에 없는 에러 코드·HTTP 상태
   - 조회가 `docs/db/`의 인덱스를 타지 않음, 모델과 마이그레이션 불일치
   - `os.environ` 직접 읽기, `print`
+- **슬롭** (`docs/rules/review.md` "슬롭 점검"의 이 스택 모습, Major): 외부 어댑터가 아닌데 구현이 하나뿐인 `Protocol`·`ABC`, 스키마 필드를 그대로 복사한 중간 모델·변환 함수, 함수마다 감싼 `except Exception`, 표준 라이브러리로 되는 일에 만든 유틸·추가한 의존성, 쓰지 않는 함수·import
 
 ## 배포
 - `backend/Dockerfile`: `TZ=UTC`, `uv sync --frozen --no-dev`로 설치, 실행은 `uvicorn {app}.api_main:app`(워커·배치가 있으면 `worker_main.py`·`cli.py` 진입점을 따로).

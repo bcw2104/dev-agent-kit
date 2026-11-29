@@ -52,6 +52,10 @@ for (const f of agents) {
   const body = t.replace(/이 에이전트는 CLAUDE\.md를 받지 않는다/g, "");
   for (const [m] of body.matchAll(/CLAUDE\.md[^\n]{0,20}/g)) fail(`${f}: 받지 않는 CLAUDE.md를 참조함: ${m}`);
 }
+// 1-1a. 리뷰어(dba 포함)는 반환 형식에 "검증 근거"를 쓴다 (review.md "검증 근거". 빠지면 근거 없는 APPROVED가 다시 생긴다)
+for (const f of ["be-reviewer.md", "fe-reviewer.md", "mobile-reviewer.md", "dba.md"])
+  if (agents.includes(f) && !/## 반환[\s\S]*## 검증 근거/.test(read(`${AG}/${f}`))) fail(`${f}: "## 반환"에 "## 검증 근거"가 없음`);
+if (!read("project-template/docs/rules/review.md").includes("## 검증 근거")) fail(`review.md: "## 검증 근거" 절이 없음`);
 // 1-1b. 가드 훅이 에이전트에게 보내는 메시지도 CLAUDE.md를 근거로 삼지 않는다
 for (const [m] of read("hooks/guard.js").matchAll(/CLAUDE\.md[^\n]{0,20}/g)) fail(`hooks/guard.js: 에이전트가 받지 않는 CLAUDE.md를 가리킴: ${m}`);
 // 1-2. CLAUDE.md의 @ 불러오기 대상이 있다 (PM은 이것으로 docs/rules를 모두 받는다)

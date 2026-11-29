@@ -321,6 +321,7 @@ public enum OrderErrorCode implements ErrorCode { ORDER_001, ... }              
   - Entity 직접 반환, `@Setter`, EAGER 연관관계
   - 비밀값: `application*.yml`에 하드코딩된 비밀번호·키
   - 의존성 취약점: `./gradlew dependencies`로 주요 라이브러리 버전을 뽑아 확인한다
+- **슬롭** (`docs/rules/review.md` "슬롭 점검"의 이 스택 모습, Major): 구현이 하나뿐인 `interface`+`Impl`, 필드만 옮기는 매퍼·`Converter` 계층(Response DTO 정적 팩토리로 충분할 때), 공통 예외·응답을 두고 만든 기능별 예외 래퍼나 잡아서 다시 던지기만 하는 `try-catch`, 쓰지 않는 Repository 메서드·`@Query`, 명세에 없는 설정 프로퍼티·`@Profile` 분기
 
 ## 배포
 

@@ -94,6 +94,7 @@ export function useSubmitLock() {
 - Blocker: `v-html`에 사용자 입력, `:href`·`:src`에 검증 없는 사용자 URL(`javascript:`), 데이터를 바꾸는 요청을 `isPending`·`disabled`만으로 막음
 - Major: `v-for`의 `:key="index"`, 서버 데이터를 Pinia에 복사, 컴포넌트에서 `onMounted` + axios/fetch로 직접 조회, Options API 사용
 - Minor: `computed`로 둘 값을 `watch`로 동기화, 측정 없이 넣은 `deep` watch, `computed` 안의 부수 효과(상태 변경·API 호출)
+- 슬롭 (`docs/rules/review.md` "슬롭 점검"의 이 스택 모습, Major): props만 넘기는 래퍼 컴포넌트, `shared/ui`에 있는 것을 기능 폴더에 다시 만든 컴포넌트, TanStack Query가 주는 상태(`isPending`, `error`, `data`)를 `ref`로 다시 관리, 한 곳에서만 쓰는 몇 줄을 옮긴 composable, 쓰지 않는 props·emit·export
 
 ## 배포
 - `frontend/Dockerfile`(infra): `npm ci && npm run build`로 만든 `dist/`를 정적 파일로 서빙한다 (Node 서버를 띄우지 않는다). 없는 경로는 `index.html`로 돌려 클라이언트 라우팅이 동작하게 한다

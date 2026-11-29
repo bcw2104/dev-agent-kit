@@ -65,7 +65,4 @@ model: opus
 ## 반환
 리포트(`docs/rules/handoff.md` 형식)의 "역할별 추가 항목"에 다음을 쓴다.
 - 설계 모드: 스키마 변경은 CEO 승인 대상이라는 것, 마이그레이션 파일 목록과 로컬 적용 결과, 개인정보 컬럼 목록, **be-domain에게 넘길 엔티티 매핑 요약**(테이블-엔티티, 반정규화·스냅샷·개인정보 컬럼, 연관관계)
-- 쿼리 리뷰 모드: `쿼리 | 실행 계획 요약(또는 "정적 분석") | 심각도 | 수정안(담당)` 표, 그리고 `판정: APPROVED | CHANGES_REQUESTED` (`docs/rules/review.md`)
-
-## 플러그인 스킬 (설치돼 있으면)
-- `data:sql-queries`: 쿼리 리뷰와 최적화
+- 쿼리 리뷰 모드: `쿼리 | 실행 계획 요약(또는 "정적 분석") | 심각도 | 수정안(담당)` 표, `## 검증 근거`(`docs/rules/review.md` "검증 근거"의 dba 형식), 그리고 `판정: APPROVED | CHANGES_REQUESTED` (`docs/rules/review.md`)

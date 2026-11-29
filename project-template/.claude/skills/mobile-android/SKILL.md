@@ -140,6 +140,7 @@ mobile-reviewer가 테스트를 쓴다.
 - Blocker: 토큰·쿠키·개인정보를 평문 `SharedPreferences`·DataStore·로그에 저장, main 매니페스트의 cleartext 허용, 코드·설정의 비밀값, 데이터를 바꾸는 요청의 중복 방지 누락(`enabled`만 있음), release 빌드에서 직렬화 클래스가 R8로 깨짐(`proguard-rules.pro` 누락 — `assembleRelease`로 확인), `src/main`에 들어간 mock 코드
 - Major: 메인 스레드의 네트워크·디스크 작업, ViewModel·싱글턴이 `Context`·`Activity`를 들고 있음(`ApplicationContext`만 허용), 생명주기를 모르는 수집(`collectAsState`, `repeatOnLifecycle` 없는 `lifecycleScope.launch` 수집), `CancellationException` 삼키기, 컴포저블에서 직접 API 호출, `contentDescription` 누락, 고정 `dp` 글자 크기
 - Minor: 큰 컴포저블 분리, 이름, 중복
+- 슬롭 (`docs/rules/review.md` "슬롭 점검"의 이 스택 모습, Major): 테스트 대체가 필요 없는데 구현이 하나뿐인 `interface`+`Impl`, 필드만 옮기는 매퍼 계층, `core/ui`에 있는 컴포저블의 재구현, 호출마다 감싼 `runCatching`으로 에러를 흘려보냄, 쓰지 않는 컴포저블·리소스
 
 ## 배포
 - 업로드 키스토어(`*.jks`)와 비밀번호는 저장소에 두지 않는다. `signingConfigs`는 환경변수에서 읽고, CI 서명 정보는 infra가 GitHub secrets로 관리한다. 배포 서명은 Play App Signing을 쓴다

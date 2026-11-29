@@ -40,7 +40,7 @@
 | `성능` | be-domain, be-reviewer, dba | N+1 등 성능 규칙 |
 | `검증·보안·로깅` | be-api, be-reviewer, security-reviewer | 입력 검증, 인증·CSRF·인가 구현, 로그인 구현 순서, 로깅 |
 | `테스트` | be-reviewer | 도구, 위치, 통합·슬라이스·동시성 테스트 방법, 보안 기본 테스트 |
-| `리뷰 점검` | be-reviewer, security-reviewer | 이 스택에서 Blocker·Major로 보는 패턴 (인젝션, 시간 타입, 트랜잭션 오용 등) |
+| `리뷰 점검` | be-reviewer, security-reviewer | 이 스택에서 Blocker·Major로 보는 패턴 (인젝션, 시간 타입, 트랜잭션 오용 등)과 이 스택의 슬롭 모습(`docs/rules/review.md` "슬롭 점검") |
 | `배포` | infra, qa | Dockerfile 기준, CI 명령, 배포 전 마이그레이션 순서, 테스트가 건드리면 안 되는 시스템 테이블 |
 | `완료 기준` | 구현 담당, be-reviewer | 역할별 완료 기준 |
 
@@ -65,7 +65,7 @@
 | `서버 상태·API 호출` | fe-feature, fe-reviewer | 쿼리·뮤테이션 작성, 캐시 무효화 |
 | `중복 요청 방지` | fe-feature, fe-reviewer | `frontend-common`의 정책을 이 프레임워크로 구현하는 코드 |
 | `테스트` | fe-reviewer | 컴포넌트·훅 테스트 방법 |
-| `리뷰 점검` | fe-reviewer, security-reviewer | 이 프레임워크에서 Blocker·Major로 보는 패턴 (XSS 경로 등) |
+| `리뷰 점검` | fe-reviewer, security-reviewer | 이 프레임워크에서 Blocker·Major로 보는 패턴 (XSS 경로 등)과 슬롭 모습 |
 | `배포` | infra | `frontend/Dockerfile` 기준(정적 빌드 서빙), CI 명령, 프로덕션 빌드에 넣지 않을 mock 환경변수 |
 
 ### 모바일 (`mobile-*`)
@@ -83,6 +83,6 @@
 | `중복 요청 방지` | mobile-feature, mobile-reviewer | 버튼 연타·재시도에서 같은 요청을 한 번만 보내는 구현 |
 | `저장·보안` | mobile-feature, security-reviewer | 토큰·민감정보 저장소, 전송 보안, 로그에 남기지 않을 것 |
 | `테스트` | mobile-reviewer | 단위·UI 테스트 도구, 위치, API mock, 인수 조건을 UI 테스트로 옮기는 방법 |
-| `리뷰 점검` | mobile-reviewer, security-reviewer | 이 플랫폼에서 Blocker·Major로 보는 패턴 |
+| `리뷰 점검` | mobile-reviewer, security-reviewer | 이 플랫폼에서 Blocker·Major로 보는 패턴과 슬롭 모습 |
 | `배포` | infra, mobile-feature | 서명·인증서 관리, CI 빌드, 내부 테스트 배포 (스토어 계정·유료 항목은 비용 승인) |
 | `완료 기준` | mobile-feature, mobile-reviewer | 역할별 완료 기준 |

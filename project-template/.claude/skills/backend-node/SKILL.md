@@ -183,6 +183,7 @@ export const fail = (code, message, fieldErrors = []) => ({ success: false, data
   - 핸들러가 `res`를 직접 쓰거나 예외를 삼킴, 명세에 없는 에러 코드·상태
   - 외부 `fetch`에 타임아웃 없음, `process.env` 직접 읽기, `console.log`
   - 근거·승인 없는 의존성 추가
+- **슬롭** (`docs/rules/review.md` "슬롭 점검"의 이 스택 모습, Major): 구현이 하나뿐인 클래스 계층·팩토리, 공통 에러·응답 처리를 두고 핸들러마다 만든 `try/catch`·응답 형식, 표준 기능(`node:crypto`, 전역 `fetch`, `structuredClone`, `URL`)으로 되는 일에 만든 유틸·추가한 의존성, 쓰지 않는 export
 
 ## 배포
 - `backend/Dockerfile`: `FROM node:22-slim`(다이제스트 고정은 ADR), `ENV TZ=UTC NODE_ENV=production HOST=0.0.0.0`, `package.json`·`src/`·`migrations/`만 복사(빌드·`npm ci` 단계 없음), 앱 파일은 root 소유 + `USER node`, `DATA_DIR`은 볼륨, `HEALTHCHECK`로 `/api/health`, `CMD ["node", "src/server.js"]`.
