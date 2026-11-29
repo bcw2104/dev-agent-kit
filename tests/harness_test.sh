@@ -58,12 +58,7 @@ const claudeMd = read("project-template/CLAUDE.md");
 for (const [, p] of claudeMd.matchAll(/^@(\S+)$/gm)) if (!fs.existsSync(path.join(root, "project-template", p))) fail(`CLAUDE.md: @${p} 파일이 없음`);
 for (const p of ls("project-template/docs/rules")) if (!claudeMd.includes(`@docs/rules/${p}`)) fail(`CLAUDE.md가 docs/rules/${p}를 불러오지 않음 (PM이 모름)`);
 
-// 2. sync.sh의 KIT_SKILLS와 global/skills가 같다 (빠지면 그 스킬은 동기화되지 않는다)
-const kit = (read("sync.sh").match(/^KIT_SKILLS="([^"]*)"/m) || [, ""])[1].split(/\s+/).filter(Boolean);
-for (const s of globalSkills) if (!kit.includes(s)) fail(`sync.sh KIT_SKILLS에 ${s} 없음`);
-for (const s of kit) if (!globalSkills.includes(s)) fail(`sync.sh KIT_SKILLS의 ${s}가 global/skills에 없음`);
-
-// 2-1. 가드 훅의 키트 에이전트 목록이 global/agents와 같다 (빠지면 그 에이전트는 가드를 받지 않는다)
+// 2. 가드 훅의 키트 에이전트 목록이 project-template 에이전트와 같다 (빠지면 그 에이전트는 가드를 받지 않는다)
 const guardSrc = read("hooks/guard.js");
 const guarded = [...((guardSrc.match(/KIT_AGENTS = new Set\(\[([\s\S]*?)\]\)/) || [, ""])[1]).matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
 const names = agents.map((f) => f.replace(/\.md$/, ""));

@@ -1,5 +1,5 @@
 {
-  "_설명": "sync.sh가 ~/.claude/settings.json의 permissions에 병합한다. ask=실행 전 확인 창, allow=확인 없이 실행, remove=이전 버전 키트가 넣었지만 이제 빼야 하는 규칙(ask·allow에서 지운다, deny는 그대로)",
+  "_설명": "install.sh가 ~/.claude/settings.json의 permissions에 병합한다. ask=실행 전 확인 창, allow=확인 없이 실행, remove=이전 버전 키트가 넣었지만 이제 빼야 하는 규칙(ask·allow에서 지운다, deny는 그대로)",
   "ask": [
     "Bash(terraform apply *)",
     "Bash(terraform destroy *)",

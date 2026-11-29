@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dev Agent Kit 가드 훅 (PreToolUse). sync.sh가 ~/.claude/settings.json에 등록한다.
+// Dev Agent Kit 가드 훅 (PreToolUse). install.sh가 ~/.claude/settings.json에 등록한다.
 // 키트 서브에이전트가 docs/rules의 금지 규칙을 어기는 도구 호출을 막는다. 메인 세션(PM)과 키트 밖 에이전트는 건드리지 않는다.
 // - 모든 키트 에이전트: 브랜치·태그 생성, 전환·머지·rebase·reset, 현재 브랜치가 아닌 곳으로 푸시, force push·PR 생성 등 금지 (docs/rules/basics.md "Git")
 // - 커밋하지 않는 역할(COMMIT_AGENTS 밖): 커밋·푸시도 금지. 구현 담당·리뷰어는 PM 지시로 커밋·푸시한다
