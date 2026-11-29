@@ -32,7 +32,8 @@
 
 ## 플러그인 (설치돼 있으면)
 - **Security Guidance 플러그인(Anthropic 공식)**: 파일 수정 경고·작업 종료(Stop) 변경분 리뷰·커밋 리뷰가 훅으로 자동 실행된다. 구현 담당(be-api·be-domain·fe-feature·fe-design-system·infra)은 경고마다 고치거나, `docs/rules/`·`docs/security/` 에 적힌 **의도된 예외**면 고치지 않고 반환 리포트에 `보안 경고 처리` 항목(경고 요지 → 조치 또는 예외 근거)으로 남긴다. 말없이 넘기지 않는다. 플러그인은 상시 안전망이고 보안 판정은 security-reviewer 가 한다 — 플러그인이 조용해도 5·7단계 보안 점검은 생략하지 않으며, 플러그인 지적이 CEO 결정·보안 기준과 충돌하면 결정이 우선한다. 새 예외는 security-reviewer 확인 후 `docs/security/` 에 기록한다.
-- **Ponytail 플러그인과의 우선순위**: `docs/rules/`·CLAUDE.md·에이전트 정의·스킬의 지침, CEO 결정, 에이전트별 완료 기준(테스트·QA·보안 리뷰·리포트 형식)이 Ponytail 규칙보다 **우선**한다. CEO 결정으로 넣은 장치(감사 기록, 백업, 배포 안전장치, 빈도 제한 등)는 "요청 안 한 기능"으로 보지 않고 삭제·축소를 제안하지 않는다. Ponytail 은 **구현 담당에만** 주입한다 — 키트 `install.sh`가 넣는 env `PONYTAIL_SUBAGENT_MATCHER=^(be-api|be-domain|fe-feature|fe-design-system|infra)$` (리뷰어·QA·보안·DBA·기획은 미적용). 메인(PM) 세션에도 켜진다 — 서브에이전트 주입이 메인 세션 모드를 따르는 구조라(`PONYTAIL_DEFAULT_MODE=off`면 주입도 꺼짐) 끄지 않는다. 메인 세션에서도 위 우선순위가 그대로 적용된다.
+- **Ponytail 플러그인과의 우선순위**: `docs/rules/`·CLAUDE.md·에이전트 정의·스킬의 지침, CEO 결정, 에이전트별 완료 기준(테스트·QA·보안 리뷰·리포트 형식)이 Ponytail 규칙보다 **우선**한다. CEO 결정으로 넣은 장치(감사 기록, 백업, 배포 안전장치, 빈도 제한 등)는 "요청 안 한 기능"으로 보지 않고 삭제·축소를 제안하지 않는다. Ponytail 은 코드를 쓰는 개발 담당(be-api·be-domain·fe-feature·fe-design-system·infra·be-reviewer·fe-reviewer)에만 주입한다 (키트 `install.sh`가 넣는 env `PONYTAIL_SUBAGENT_MATCHER`. dba·qa·security-reviewer·기획은 미적용). 임시 우회 주석은 Ponytail의 `shortcut:` 대신 위 "고칠 때"의 `TODO(debt): 사유`와 부채 장부 요청을 쓴다. 메인(PM) 세션에도 켜진다 — 서브에이전트 주입이 메인 세션 모드를 따르는 구조라(`PONYTAIL_DEFAULT_MODE=off`면 주입도 꺼짐) 끄지 않는다. 메인 세션에서도 위 우선순위가 그대로 적용된다.
+  - 모바일: mobile-feature·mobile-reviewer에도 주입한다. <!--mobile-->
 
 ## 문서 찾기 (graphify, 설치돼 있으면 · 토큰 절감)
 - 여러 진행판·리포트·명세에 걸친 내용을 찾을 때는 파일을 통째로 여러 개 읽기 전에 **`graphify query "<질문>"`**(프로젝트 루트에서 실행, `graphify-out/graph.json`)로 관련 문서·위치를 먼저 좁힌다. 그다음 필요한 파일의 필요한 부분만 읽는다.

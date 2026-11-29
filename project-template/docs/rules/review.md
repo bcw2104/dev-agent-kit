@@ -15,8 +15,9 @@ be-reviewer, fe-reviewer, dba(쿼리 리뷰), security-reviewer가 따른다. QA
 - 보안 문제의 심각도 예시는 security-reviewer 지침의 "판정"을 따른다 (악용 가능 = Blocker).
 
 ## 슬롭 점검 (be-reviewer, fe-reviewer는 자기 영역 코드에, dba는 SQL·마이그레이션에 적용)
-- mobile-reviewer도 자기 영역 코드에 적용한다. <!--mobile-->
 슬롭은 돌아가지만 쓸데없거나 이미 있는 것을 또 만든 코드다. 기능이 쌓일수록 땜질과 중복의 원인이 되므로 리뷰어가 막는다.
+
+- mobile-reviewer도 자기 영역 코드에 적용한다. <!--mobile-->
 
 | 심각도 | 항목 |
 |---|---|
@@ -25,7 +26,7 @@ be-reviewer, fe-reviewer, dba(쿼리 리뷰), security-reviewer가 따른다. QA
 | **Major** | 쓰이지 않는 코드(호출처 없는 함수·컴포넌트·파일, 주석 처리한 코드, 쓰지 않는 의존성) |
 | **Major** | 증상만 막은 수정: 같은 원인이 다른 호출처에 남아 있거나, 원인 대신 호출하는 쪽마다 예외 처리를 덧붙임 (`docs/rules/basics.md` "고칠 때") |
 | **Major** | 에러를 삼키거나 의미 없이 감싸는 방어 코드(빈 catch, 로그만 남기고 계속 진행, 불가능한 경우에 대한 분기) |
-| **Major** | 부채 장부에 올리지 않은 임시 우회 (`TODO(debt)` 없이 남은 하드코딩·우회) |
+| **Major** | 부채 장부에 올리지 않은 임시 우회 (`TODO(debt)` 없이 남은 하드코딩·우회. Ponytail식 `shortcut:` 주석도 `TODO(debt)`로 바꾸고 장부에 올린다) |
 | **Minor** | 코드를 되풀이하는 주석, 한 번만 쓰는 단순 변수·함수, 과한 로그 |
 
 - 새 공통 코드가 필요했는지는 "기존 것을 고치거나 재사용할 수 없었나"로 본다. 판단 근거를 리뷰 항목에 적는다.
