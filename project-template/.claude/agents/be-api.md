@@ -66,6 +66,4 @@ PM이 "API 설계"를 요청하면 구현 전에 명세만 작성한다.
 - 구현 모드: 엔드포인트-명세 대조표, **동시성 검토**(`경합 지점 | 깨지는 상황 | 대응 방식` 표, 해당 없으면 "없음"과 이유. be-domain 리포트의 표를 이어받아 유스케이스 단위로 보완)
 
 ## 플러그인 스킬 (설치돼 있으면)
-- `engineering:system-design`: 설계 모드에서 API·데이터 모델·서비스 경계 설계
-- `engineering:architecture`: PM이 번호·파일 이름을 지정해 ADR을 맡겼을 때 `docs/adr/`에 기록 (ADR이 필요해 보이면 직접 만들지 말고 "결정 필요"로 올린다. `docs/rules/handoff.md` "ADR")
 - `modern-web-guidance:modern-web-guidance`: security 지침 (쿠키, CORS, CSRF)

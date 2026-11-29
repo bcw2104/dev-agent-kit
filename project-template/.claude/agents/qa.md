@@ -80,4 +80,3 @@ model: opus
 
 ## 플러그인 스킬 (설치돼 있으면)
 - `modern-web-guidance:modern-web-guidance`: performance, accessibility 지침
-- `engineering:testing-strategy`: 시나리오 설계

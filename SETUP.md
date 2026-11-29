@@ -127,5 +127,5 @@ Windows 네이티브(Git Bash)에서 세팅한다. WSL 안에서 설치하면 WS
 ## 외부 플러그인 (선택)
 
 키트 지침은 몇몇 외부 플러그인 스킬을 **설치돼 있으면** 쓴다 (에이전트의 "플러그인 스킬 (설치돼 있으면)" 절, `docs/rules/basics.md`의 "플러그인"). 없어도 키트는 그대로 동작한다.
-- 설치: 키트 폴더에서 `./plugins.sh` (engineering, data, modern-web-guidance, impeccable, security-guidance).
+- 설치: 키트 폴더에서 `./plugins.sh` (modern-web-guidance, impeccable, security-guidance).
 - 설치한 플러그인 스킬 이름이 지침과 다르면(`claude plugin list`로 확인) `project-template/`의 해당 절을 고친다.

@@ -8,7 +8,7 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 2. 그 폴더에서 Claude Code를 열고 이렇게 말한다:
    > SETUP.md 읽고 세팅해줘
 
-직접 하려면 `./install.sh`. 지침이 "설치돼 있으면" 쓰는 외부 플러그인(웹 플랫폼 가이드, 코드 리뷰, SQL 등)은 선택이고 `./plugins.sh`로 설치한다. Windows는 Git Bash에서 같은 방법으로 하고, 주의할 점은 SETUP.md "Windows에서 세팅하기"에 있다.
+직접 하려면 `./install.sh`. 지침이 "설치돼 있으면" 쓰는 외부 플러그인(웹 플랫폼 가이드, 화면 점검, 보안 가이드)은 선택이고 `./plugins.sh`로 설치한다. Windows는 Git Bash에서 같은 방법으로 하고, 주의할 점은 SETUP.md "Windows에서 세팅하기"에 있다.
 
 ## 새 프로젝트 시작
 

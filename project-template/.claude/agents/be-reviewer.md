@@ -75,7 +75,3 @@ model: opus
 ## 판정: APPROVED | CHANGES_REQUESTED
 ```
 판정 기준은 `docs/rules/review.md`의 APPROVED 조건을 따른다.
-
-## 플러그인 스킬 (설치돼 있으면)
-- `engineering:code-review`: 리뷰 점검 기준
-- `engineering:testing-strategy`: 테스트 범위와 구성 결정

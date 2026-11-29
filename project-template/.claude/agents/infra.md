@@ -88,5 +88,4 @@ model: opus
 - 확인한 클라우드 계정/프로필
 
 ## 플러그인 스킬 (설치돼 있으면)
-- `engineering:deploy-checklist`: 배포 전 점검
 - `modern-web-guidance:modern-web-guidance`: security 지침 (CSP, HSTS 등 보안 헤더)

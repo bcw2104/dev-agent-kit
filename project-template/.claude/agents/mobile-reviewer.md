@@ -71,4 +71,3 @@ model: opus
 
 ## 플러그인 스킬 (설치돼 있으면)
 - `impeccable:impeccable`: **점검용만**. 화면 리뷰 때 `audit`·`critique` 결과를 리뷰에 Minor·제안으로 적는다. 디자인을 바꾸는 명령은 쓰지 않는다
-- `engineering:code-review`: 리뷰 점검 기준

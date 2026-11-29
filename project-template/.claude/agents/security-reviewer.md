@@ -88,5 +88,4 @@ model: opus
 
 ## 플러그인 스킬 (설치돼 있으면)
 - `modern-web-guidance:modern-web-guidance`: security 지침 (CSP, 쿠키, XSS 방지, 안전한 HTML 처리)
-- `engineering:code-review`: 리뷰 점검 기준
 - **Security Guidance 플러그인(훅 자동 실행)**: 편집 경고·Stop 리뷰 결과와 구현 담당 리포트의 `보안 경고 처리` 항목을 점검 입력으로 받아, 프로젝트 보안 기준으로 재판정해 [동의·수정 요청 / 의도된 예외 확인 / 오탐] 으로 리포트에 남긴다. 플러그인이 지적하지 않았다고 점검을 줄이지 않는다. 확인한 새 예외는 `docs/security/` 에 기록한다.

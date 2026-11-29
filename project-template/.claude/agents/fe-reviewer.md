@@ -79,4 +79,3 @@ Playwright MCP(`mcp__playwright__*`)는 `docs/rules/frontend.md` "화면 확인�
 ## 플러그인 스킬 (설치돼 있으면)
 - `modern-web-guidance:modern-web-guidance`: **필수.** 레거시 패턴과 Baseline 위반 점검
 - `impeccable:impeccable`: **점검용만**. 화면·컴포넌트 작업 뒤 `audit`·`critique` 로 점검하고 결과는 리포트에 제안으로 적는다. `polish`·`bolder`·`colorize`·`quieter`·`typeset`·`distill` 등 디자인을 바꾸는 명령과 DESIGN.md 생성은 사람 승인 없이 쓰지 않는다. 프로젝트 디자인 규칙·`modern-web-guidance` 와 충돌하면 그쪽이 우선
-- `engineering:code-review`: 리뷰 점검 기준
