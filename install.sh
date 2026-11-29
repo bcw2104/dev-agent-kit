@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dev Agent Kit 설치: 키트의 전역 설정을 ~/.claude에 한 방향으로 설치한다. 다시 실행해도 안전하다.
-# - global/skills/* (예: /harness-optimize) 를 ~/.claude/skills/에 복사한다 (local/overlay/global 덧붙임 포함)
+# - global/skills/* (/agent-template, /harness-optimize) 를 ~/.claude/skills/에 복사한다 (local/overlay/global 덧붙임 포함)
 # - global/settings/permissions.json(+ local/permissions.json)을 settings.json에 병합하고 가드 훅(hooks/guard.js)을 등록한다
 # - 예전 버전이 남긴 자동 동기화 훅과 전역 키트 에이전트를 정리한다
 # 에이전트·규칙 스킬은 전역에 두지 않는다 (init-project.sh가 프로젝트마다 복사).
@@ -25,8 +25,9 @@ backup() {  # $1 = ~/.claude 기준 상대 경로
 # 1. 전역 스킬. 내용이 다른 기존 파일은 백업 후 덮어쓴다
 # shortcut: 키트에서 지운 스킬 파일은 ~/.claude에서 지우지 않는다, 스킬을 지우게 되면 그때 정리 단계를 넣는다
 TMP="$(mktemp)"; trap 'rm -f "$TMP"' EXIT
+KIT_ESC="$(printf '%s' "$KIT_DIR" | sed 's/[&|\\]/\\&/g')"   # 스킬의 {{KIT_DIR}}를 이 PC의 키트 경로로 바꾼다
 while IFS= read -r p; do
-  { cat "$SRC/$p"
+  { sed "s|{{KIT_DIR}}|$KIT_ESC|g" "$SRC/$p"
     [ -f "$OVERLAY/$p" ] && { printf '\n%s\n' '<!-- local-overlay: 이 블록은 키트의 local/overlay에서 온다. 여기서 고치지 말고 그 파일을 고친다 -->'; cat "$OVERLAY/$p"; printf '%s\n' '<!-- /local-overlay -->'; }
   } > "$TMP"
   dst="$CLAUDE_DIR/$p"

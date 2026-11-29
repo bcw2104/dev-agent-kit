@@ -28,7 +28,9 @@ run; run   # 두 번 실행해도 결과가 같아야 한다
 
 cmp -s "$ROOT/global/skills/harness-optimize/SKILL.md" "$C/skills/harness-optimize/SKILL.md" || fail "전역 스킬이 설치되지 않음"
 grep -rqx edited "$C"/backup-dev-company-*/skills/harness-optimize/SKILL.md || fail "내용이 다른 기존 스킬을 백업하지 않음"
-ok "전역 스킬 설치 + 백업"
+grep -q "Bash($T/kit/init-project.sh:\*)" "$C/skills/agent-template/SKILL.md" || fail "agent-template에 키트 경로가 채워지지 않음"
+grep -q "{{KIT_DIR}}" "$C/skills/agent-template/SKILL.md" && fail "{{KIT_DIR}}가 남음"
+ok "전역 스킬 설치 + 백업 + 키트 경로 치환"
 
 [ ! -e "$C/agents/be-api.md" ] || fail "예전 전역 키트 에이전트가 남음"
 grep -rqx old "$C"/backup-dev-company-*/agents/be-api.md || fail "지우기 전에 백업하지 않음"
