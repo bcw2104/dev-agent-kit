@@ -37,7 +37,7 @@ for (const f of agents) {
   const listed = (m[1].match(/^skills:(.*)\n((?:\s+- .*\n?)*)/m) || [, "", ""]);
   const skillNames = [...listed[1].split(","), ...listed[2].split("\n").map((l) => l.replace(/^\s*-\s*/, ""))].map((x) => x.trim()).filter(Boolean);
   for (const s of skillNames)
-    if (!/^\{\{(BACKEND|DB|FRONTEND)\}\}$/.test(s) && !projectSkills.includes(s)) fail(`${f}: skills의 ${s}가 ${PSK}에 없음 (프로젝트로 함께 복사돼야 한다)`);
+    if (!/^\{\{(BACKEND|DB|FRONTEND|MOBILE)\}\}$/.test(s) && !projectSkills.includes(s)) fail(`${f}: skills의 ${s}가 ${PSK}에 없음 (프로젝트로 함께 복사돼야 한다)`);
 }
 
 // 1-1. 키트 에이전트는 CLAUDE.md를 받지 않는다(omitClaudeMd). 대신 "먼저 읽을 규칙"의 docs/rules 파일이 템플릿에 있어야 하고,
@@ -74,6 +74,7 @@ const headsOf = (s) => new Set([...read(`${PSK}/${s}/SKILL.md`).matchAll(/^##+ (
 const areas = {
   backend: { req: required("백엔드"), skills: projectSkills.filter((s) => s.startsWith("backend-")) },
   db: { req: required("DB (`db-*`)"), skills: projectSkills.filter((s) => s.startsWith("db-")) },
+  mobile: { req: required("모바일 (`mobile-*`)"), skills: projectSkills.filter((s) => s.startsWith("mobile-")) },
   frontend: { req: required("프론트 프레임워크"), skills: projectSkills.filter((s) => s.startsWith("frontend-") && s !== "frontend-common") },
 };
 if (!projectSkills.includes("frontend-common")) fail(`${PSK}/frontend-common 없음 (항상 복사하는 프론트 공통 스킬)`);
@@ -102,7 +103,7 @@ for (const b of areas.backend.skills) {
 for (const d of areas.db.skills) if (!supported.has(d)) fail(`${d}: 어느 백엔드의 "DB 연결"에도 없음 (고를 수 없는 DB)`);
 // 4-2. 자리표시자는 {{BACKEND}}·{{DB}}·{{FRONTEND}}만 쓴다 (init-project.sh가 이것만 바꾼다)
 for (const f of docs.filter((d) => d.startsWith("project-template/")))
-  for (const [m] of read(f).matchAll(/\{\{[^}]*\}\}/g)) if (!["{{BACKEND}}", "{{DB}}", "{{FRONTEND}}"].includes(m)) fail(`${f}: 알 수 없는 자리표시자 ${m}`);
+  for (const [m] of read(f).matchAll(/\{\{[^}]*\}\}/g)) if (!["{{BACKEND}}", "{{DB}}", "{{FRONTEND}}", "{{MOBILE}}"].includes(m)) fail(`${f}: 알 수 없는 자리표시자 ${m}`);
 
 // 5. CLAUDE.md의 "N장"과 따옴표로 가리킨 절 제목이 있다
 const claude = read("project-template/CLAUDE.md");

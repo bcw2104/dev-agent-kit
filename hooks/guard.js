@@ -12,12 +12,12 @@ const path = require("path");
 
 const KIT_AGENTS = new Set([
   "planning-researcher", "planning-spec", "be-api", "be-domain", "be-reviewer", "dba",
-  "fe-feature", "fe-design-system", "fe-reviewer", "qa", "infra", "security-reviewer",
+  "fe-feature", "fe-design-system", "fe-reviewer", "mobile-feature", "mobile-reviewer", "qa", "infra", "security-reviewer",
 ]);
 
 // PM 지시로 커밋·푸시하는 역할. 그 밖의 키트 에이전트(security-reviewer, planning-*, qa)는 커밋·푸시하지 않는다
 const COMMIT_AGENTS = new Set([
-  "be-api", "be-domain", "dba", "fe-feature", "fe-design-system", "infra", "be-reviewer", "fe-reviewer",
+  "be-api", "be-domain", "dba", "fe-feature", "fe-design-system", "infra", "be-reviewer", "fe-reviewer", "mobile-feature", "mobile-reviewer",
 ]);
 
 // 역할별로 Edit/Write를 허용하는 경로 (프로젝트 루트 기준). 여기 없는 에이전트는 쓰기 범위를 검사하지 않는다

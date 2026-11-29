@@ -24,6 +24,7 @@
 | `frontend/src/app/`, `features/`, `shared/api/`, `shared/hooks/`(Vue는 `shared/composables/`), `shared/lib/`, `mocks/` | fe-feature |
 | `frontend/src/shared/ui/` (`layout/` 포함), `shared/styles/`, 디자인 토큰 | fe-design-system (예외: 0단계 0-3에 fe-feature가 `shared/styles/global.css` **빈 파일만** 만들어 `main.ts(x)`에서 import한다. 그 뒤 내용과 파일은 fe-design-system 소유) |
 | `frontend/**/*.test.ts(x)`, `frontend/src/test/`, `frontend/vitest.config.ts` | fe-reviewer |
+| `mobile/<플랫폼>/` (앱 코드·설정·리소스) | mobile-feature. 테스트 폴더·테스트 의존성은 mobile-reviewer. 세부 경로는 플랫폼 스킬 "폴더 구조와 소유" | <!--mobile-->
 | `e2e/` (자체 `package.json`, `playwright.config.ts`, 시드·테스트 계정 포함) | qa |
 | `docker-compose*.yml`, 루트 `.env.example`, 루트 `.gitignore`, `backend/Dockerfile`·`.dockerignore`, `frontend/Dockerfile`·`.dockerignore`, `.github/workflows/`, `infra/`, 리버스 프록시 설정 | infra |
 

@@ -1,6 +1,6 @@
 # Dev Agent Kit
 
-Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서 방향을 정하고 승인만 하고, 메인 세션(**PM**)이 기획·백엔드·프론트·QA·인프라·보안 담당 에이전트 12명에게 일을 나눠 맡긴다.
+Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서 방향을 정하고 승인만 하고, 메인 세션(**PM**)이 기획·백엔드·프론트·QA·인프라·보안 담당 에이전트 12명(모바일을 고르면 14명)에게 일을 나눠 맡긴다.
 
 ## 처음 한 번: 세팅
 
@@ -14,7 +14,7 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 
 1. 프로젝트 폴더에서 Claude Code를 열고 `/agent-template`을 입력한다 (다른 폴더에 적용하려면 `/agent-template ~/projects/my-app`).
 
-   백엔드·DB·프론트 스택을 물어본다. 프로젝트 성격에 맞는 추천이 맨 위에 나오니 고르기만 하면 된다. 운영 규칙(`CLAUDE.md`), 에이전트 12명, **고른 스택의 규칙 스킬만**(`.claude/`), 문서 폴더(`docs/`)가 그 프로젝트에 복사된다. 이미 있는 파일은 덮어쓰지 않는다. 직접 하려면 키트 폴더에서 `./init-project.sh --backend spring --db mysql --frontend react <경로>`.
+   백엔드·DB·프론트·모바일(iOS·Android, 선택) 스택을 물어본다. 프로젝트 성격에 맞는 추천이 맨 위에 나오니 고르기만 하면 된다. 운영 규칙(`CLAUDE.md`), 에이전트 12명, **고른 스택의 규칙 스킬만**(`.claude/`), 문서 폴더(`docs/`)가 그 프로젝트에 복사된다. 이미 있는 파일은 덮어쓰지 않는다. 직접 하려면 키트 폴더에서 `./init-project.sh --backend spring --db mysql --frontend react <경로>`.
 2. 그 프로젝트의 Claude Code에 말한다:
    > 0단계(초기 세팅)부터 시작해
 
@@ -37,6 +37,7 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 | 기획 | planning-researcher, planning-spec |
 | 백엔드 | be-domain, be-api, be-reviewer |
 | 프론트엔드 | fe-design-system, fe-feature, fe-reviewer |
+| 모바일 (선택) | mobile-feature, mobile-reviewer (플랫폼은 위임할 때 지정, 모바일을 고른 프로젝트에만 들어간다) |
 | QA / 인프라 / DBA | qa, infra, dba |
 | 보안 | security-reviewer (코드는 고치지 않고 담당별로 수정 요청) |
 
@@ -49,6 +50,7 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 | 백엔드 | Spring(Spring Boot + JPA/QueryDSL/MyBatis), Python(FastAPI + SQLAlchemy + Alembic), Node(표준 라이브러리, 빌드 없음) |
 | DB | MySQL, PostgreSQL (Spring·Python), 없음(파일·메모리, Node) |
 | 프론트 | React, Vue (TypeScript + Vite), Vanilla(빌드 없는 ES 모듈) |
+| 모바일 (선택, 여러 개) | iOS(Swift + SwiftUI), Android(Kotlin + Jetpack Compose) |
 
 - 에이전트는 스택과 무관하게 역할만 정의하고, 경로·명령·코드 패턴 같은 스택 지시는 스택별 규칙 스킬(`project-template/.claude/skills/`)에만 있다. 에이전트는 고른 스택의 스킬을 미리 불러와 쓴다.
 
@@ -66,7 +68,7 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 
 | 명령 | 하는 일 |
 |---|---|
-| `/agent-template [경로]` | 키트 템플릿(운영 규칙, 에이전트 12명, 규칙 스킬, `docs/`)을 프로젝트에 복사한다. 경로를 생략하면 현재 폴더. 이미 있는 파일은 덮어쓰지 않는다 |
+| `/agent-template [경로]` | 키트 템플릿(운영 규칙, 에이전트(12명, 모바일을 고르면 2명 더), 규칙 스킬, `docs/`)을 프로젝트에 복사한다. 경로를 생략하면 현재 폴더. 이미 있는 파일은 덮어쓰지 않는다 |
 | `/harness-optimize [진단만]` | 프로젝트 지침을 공식 가이드 기준으로 다듬는다 (아래) |
 | `/stack-check [진단만]` | 이 프로젝트에 지금 있는 에이전트·스택 스킬이 실제로 필요한지 점검한다 (아래) |
 

@@ -26,7 +26,7 @@ for be in $(echo "$LIST" | awk -F'\t' '$1=="backend"{print $2}'); do
     grep -rl '{{BACKEND}}\|{{DB}}\|{{FRONTEND}}' "$P" && fail "$be/$db/$fe: 자리표시자가 남음"
     grep -q "^  - backend-$be$" "$P/.claude/agents/be-api.md" || fail "$be/$db/$fe: be-api skills에 backend-$be 없음"
     grep -q "^  - frontend-$fe$" "$P/.claude/agents/fe-feature.md" || fail "$be/$db/$fe: fe-feature skills에 frontend-$fe 없음"
-    [ "$(ls "$P/.claude/agents" | wc -l | tr -d ' ')" = "$(ls "$ROOT/project-template/.claude/agents" | wc -l | tr -d ' ')" ] || fail "$be/$db/$fe: 에이전트 수가 다름"
+    [ "$(ls "$P/.claude/agents" | wc -l | tr -d ' ')" = "$(ls "$ROOT/project-template/.claude/agents" | grep -vc '^mobile-')" ] || fail "$be/$db/$fe: 에이전트 수가 다름"
     other="$(grep -h '^| `db-' "$P/.claude/skills/backend-$be/SKILL.md" | grep -v "^| \`db-$db\` |" || true)"
     [ -z "$other" ] || fail "$be/$db/$fe: 고르지 않은 DB 행이 남음: $other"
     grep -q "^| \`db-$db\` |" "$P/.claude/skills/backend-$be/SKILL.md" || fail "$be/$db/$fe: 고른 DB 행이 없음"
@@ -35,6 +35,23 @@ for be in $(echo "$LIST" | awk -F'\t' '$1=="backend"{print $2}'); do
   done
  done
 done
+
+# 모바일: 고르면 mobile-* 에이전트·고른 플랫폼 스킬만 들어가고, 안 고르면 모바일 에이전트·줄이 없다
+MOB="$(echo "$LIST" | awk -F'\t' '$1=="mobile"{print $2}' | tr '\n' ',' | sed 's/,$//')"
+if [ -n "$MOB" ]; then
+  M="$T/mobile-all"; bash "$ROOT/init-project.sh" --backend "$be" --db "$db" --frontend "$fe" --mobile "$MOB" "$M" >/dev/null
+  for m in $(echo "$MOB" | tr ',' ' '); do [ -f "$M/.claude/skills/mobile-$m/SKILL.md" ] || fail "mobile-$m 스킬이 복사되지 않음"; done
+  [ -f "$M/.claude/agents/mobile-feature.md" ] || fail "모바일을 골랐는데 mobile-feature가 없음"
+  grep -rq '<!--mobile-->' "$M" && fail "모바일 표시(<!--mobile-->)가 남음"
+  grep -q 'mobile-feature' "$M/CLAUDE.md" || fail "모바일을 골랐는데 CLAUDE.md에 모바일 행이 없음"
+  first="${MOB%%,*}"; O="$T/mobile-one"; bash "$ROOT/init-project.sh" --backend "$be" --db "$db" --frontend "$fe" --mobile "$first" "$O" >/dev/null
+  [ "$(ls "$O/.claude/skills" | grep -c '^mobile-')" = 1 ] || fail "플랫폼 하나만 골랐는데 모바일 스킬 수가 다름"
+  grep -q "mobile-$first" "$O/.claude/agents/mobile-feature.md" || fail "{{MOBILE}}이 고른 플랫폼으로 바뀌지 않음"
+  echo "ok - 모바일 선택 ($MOB / $first)"
+fi
+grep -rq 'mobile' "$P/.claude/agents" "$P/CLAUDE.md" "$P/docs/rules" && fail "모바일을 안 골랐는데 모바일 에이전트·줄이 남음"
+bash "$ROOT/init-project.sh" --backend "$be" --db "$db" --frontend "$fe" --mobile nope "$T/bad" >/dev/null 2>&1 && fail "없는 모바일 플랫폼이 성공함"
+echo "ok - 모바일 없음이면 모바일 요소 없음"
 
 # 다시 실행해도 기존 파일을 덮어쓰지 않는다
 echo mine > "$P/.claude/agents/qa.md"

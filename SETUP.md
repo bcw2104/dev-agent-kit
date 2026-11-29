@@ -19,7 +19,7 @@ dev-agent-kit/
 │   └── settings/            # 권한 규칙 permissions.json (ask: 확인 창, allow: 확인 없이 실행, remove: 지울 규칙)
 └── project-template/        # 프로젝트마다 복사되는 것
     ├── CLAUDE.md            # PM용 운영 규칙. docs/rules/를 @로 불러온다 (키트 에이전트는 CLAUDE.md를 받지 않고 필요한 docs/rules 파일만 읽는다)
-    ├── .claude/agents/      # 공통 에이전트 12개 (프로젝트로 복사)
+    ├── .claude/agents/      # 공통 에이전트 12개 + 모바일 2개(mobile-feature, mobile-reviewer. 모바일을 고른 프로젝트에만 복사)
     ├── .claude/skills/      # 스택 규칙 스킬: backend-spring·backend-python, frontend-common, frontend-react·frontend-vue (고른 것만 복사). 새 스택 추가 방법은 그 폴더의 README.md
     └── docs/                # research, prd, screens, api, db, adr, handoff(에이전트 리포트), rules(에이전트가 읽는 규칙: basics, ownership, handoff, stack, review, frontend, qa), templates
 ```
@@ -73,7 +73,7 @@ chmod +x install.sh init-project.sh
 ./init-project.sh --backend spring --frontend react <프로젝트 경로>
 ```
 - 프로젝트에서 `/agent-template`로 실행하면 스택을 추천과 함께 물어본 뒤 이 명령을 실행한다.
-- `CLAUDE.md`, `.claude/agents/`(공통 에이전트 12개, 스택과 무관), `.claude/skills/`(고른 백엔드 스킬 + `frontend-common` + 고른 프론트 스킬), `docs/` 폴더가 생긴다. 이미 있는 파일은 덮어쓰지 않는다. 복사하는 파일의 `{{BACKEND}}`·`{{DB}}`·`{{FRONTEND}}`는 고른 스킬 이름으로 바뀐다. 기존 `CLAUDE.md`가 있으면 덮어쓰지 않고 `CLAUDE.dev-company.md`로 저장되므로 두 파일을 병합한다.
+- `CLAUDE.md`, `.claude/agents/`(공통 에이전트 12개, 모바일을 고르면 2개 더. 스택과 무관), `.claude/skills/`(고른 백엔드 스킬 + `frontend-common` + 고른 프론트 스킬), `docs/` 폴더가 생긴다. 이미 있는 파일은 덮어쓰지 않는다. 복사하는 파일의 `{{BACKEND}}`·`{{DB}}`·`{{FRONTEND}}`는 고른 스킬 이름으로 바뀐다. 기존 `CLAUDE.md`가 있으면 덮어쓰지 않고 `CLAUDE.dev-company.md`로 저장되므로 두 파일을 병합한다.
 - 그 다음 그 프로젝트에서 Claude Code를 열고 **"0단계(초기 세팅)부터 시작해"**라고 요청한다. PM(메인 세션)이 `CLAUDE.md`의 **8. 기술 스택과 프로젝트 결정**을 규칙 스킬의 "기본 결정값"으로 채워 확인을 받고, 골격·테스트 기반·E2E 환경을 만든 뒤 **9. 명령어**를 실제 명령으로 고친다.
 - 기존 프로젝트에 적용하면 8장의 확정값을 실제 구성에 맞게 채우고, 저장소 구조가 다르면 3장 소유권 표와 백엔드 규칙 스킬 "폴더 구조와 소유" 표의 경로도 맞춘다.
 - 프로젝트에만 필요한 에이전트도 그 프로젝트의 `.claude/agents/`에 둔다 (CLAUDE.md 1장 "프로젝트 전용 에이전트", 템플릿은 `docs/templates/agent.md`). 복사된 공통 에이전트는 프로젝트에 맞게 바로 고쳐 쓴다.

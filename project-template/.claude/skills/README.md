@@ -1,6 +1,6 @@
 # 스택 규칙 스킬
 
-에이전트 본문은 스택과 무관한 역할·책임만 쓰고, 스택마다 다른 지시(경로, 도구, 명령, 코드 패턴, 금지 패턴)는 모두 이 폴더의 스택 스킬에 둔다. `init-project.sh`는 고른 스택의 스킬만 프로젝트에 복사하고, 에이전트 frontmatter의 `{{BACKEND}}`·`{{DB}}`·`{{FRONTEND}}`를 고른 스킬 이름으로 바꾼다(이 README는 복사하지 않는다).
+에이전트 본문은 스택과 무관한 역할·책임만 쓰고, 스택마다 다른 지시(경로, 도구, 명령, 코드 패턴, 금지 패턴)는 모두 이 폴더의 스택 스킬에 둔다. `init-project.sh`는 고른 스택의 스킬만 프로젝트에 복사하고, 에이전트 frontmatter의 `{{BACKEND}}`·`{{DB}}`·`{{FRONTEND}}`를 고른 스킬 이름으로, `{{MOBILE}}`을 고른 모바일 스킬 목록으로 바꾼다. 줄 끝에 `<!--mobile-->`가 붙은 줄은 모바일을 고르지 않으면 빠진다(이 README는 복사하지 않는다).
 
 | 영역 | 스킬 폴더 | 복사 |
 |---|---|---|
@@ -8,9 +8,11 @@
 | DB | `db-<엔진>` (예: `db-mysql`, `db-postgresql`) | 고른 것 하나 |
 | 프론트 공통 | `frontend-common` (프레임워크와 무관한 규칙) | 항상 |
 | 프론트 프레임워크 | `frontend-<스택>` (예: `frontend-react`, `frontend-vue`) | 고른 것 하나 |
+| 모바일 (선택) | `mobile-<플랫폼>` (예: `mobile-ios`, `mobile-android`) | 고른 것 전부 (없으면 0개. 그때는 모바일 에이전트도 복사하지 않는다) |
 
 ## 새 스택 추가하기
 `/agent-template`에서 목록에 없는 스택을 고르거나 `/stack-check`가 맞는 스킬이 없다고 판단하면 이 절차로 키트에 스킬을 만든다. 사람이 직접 만들 때도 같다.
+0. 모바일 플랫폼도 같은 절차다 (`mobile-<플랫폼>`).
 1. **근거**: 그 스택의 공식 문서로 현재 안정 버전, 프로젝트 생성 방법, 표준 테스트·마이그레이션 도구를 확인한다. 기존 프로젝트에서 만드는 경우는 그 코드의 빌드 파일·설정·테스트가 먼저다 (이미 정한 것을 따른다).
 2. **출발점**: 같은 영역에서 가장 가까운 기존 스킬을 복사해 `backend-<스택>/SKILL.md`, `db-<엔진>/SKILL.md`, `frontend-<스택>/SKILL.md` 중 하나를 만든다. `name`은 폴더 이름과 같게 한다.
 3. **frontmatter**: `description`의 첫 문장은 스택 한 줄 요약, 둘째 문장은 `추천:`으로 시작하는 추천 상황이다 (`/agent-template`이 스택을 고를 때 보여 준다).
@@ -65,3 +67,22 @@
 | `테스트` | fe-reviewer | 컴포넌트·훅 테스트 방법 |
 | `리뷰 점검` | fe-reviewer, security-reviewer | 이 프레임워크에서 Blocker·Major로 보는 패턴 (XSS 경로 등) |
 | `배포` | infra | `frontend/Dockerfile` 기준(정적 빌드 서빙), CI 명령, 프로덕션 빌드에 넣지 않을 mock 환경변수 |
+
+### 모바일 (`mobile-*`)
+모바일 에이전트(mobile-feature, mobile-reviewer)는 스킬을 미리 불러오지 않는다. PM이 위임할 때 플랫폼을 지정하면 그 플랫폼 스킬만 Skill 도구로 불러온다.
+
+| 절 제목 | 읽는 담당 | 내용 |
+|---|---|---|
+| `기본 결정값` | PM(0단계) | 언어·UI 프레임워크·최소 OS 버전·빌드 도구·테스트 도구 |
+| `명령어` | 전원 | 빌드, 린트·정적 검사, 단위 테스트, UI 테스트, 시뮬레이터·에뮬레이터 실행 (CLI 기준) |
+| `폴더 구조와 소유` | 전원 | `mobile/<플랫폼>/` 아래 경로와 소유 담당(mobile-feature, mobile-reviewer) 표 |
+| `골격` | mobile-feature, mobile-reviewer (0단계) | 프로젝트 생성, 모듈 구성, 환경별 설정(API 주소), 네트워크 계층, 테스트 기반 |
+| `화면·컴포넌트` | mobile-feature, mobile-reviewer | 화면 구성, 공통 컴포넌트·디자인 토큰, 내비게이션, 접근성 |
+| `상태·데이터` | mobile-feature, mobile-reviewer | 화면 상태, 비동기 처리, 로컬 저장, 앱 생명주기 |
+| `API 호출·인증` | mobile-feature, mobile-reviewer, security-reviewer | 백엔드 공통 응답 형식 처리, 세션 쿠키·CSRF 헤더(또는 ADR로 정한 방식), 401·403·네트워크 오류 처리 |
+| `중복 요청 방지` | mobile-feature, mobile-reviewer | 버튼 연타·재시도에서 같은 요청을 한 번만 보내는 구현 |
+| `저장·보안` | mobile-feature, security-reviewer | 토큰·민감정보 저장소, 전송 보안, 로그에 남기지 않을 것 |
+| `테스트` | mobile-reviewer | 단위·UI 테스트 도구, 위치, API mock, 인수 조건을 UI 테스트로 옮기는 방법 |
+| `리뷰 점검` | mobile-reviewer, security-reviewer | 이 플랫폼에서 Blocker·Major로 보는 패턴 |
+| `배포` | infra, mobile-feature | 서명·인증서 관리, CI 빌드, 내부 테스트 배포 (스토어 계정·유료 항목은 비용 승인) |
+| `완료 기준` | mobile-feature, mobile-reviewer | 역할별 완료 기준 |

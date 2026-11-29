@@ -11,4 +11,5 @@ be-reviewer, fe-reviewer, dba(쿼리 리뷰), security-reviewer가 따른다. QA
 
 - **APPROVED**: Blocker 0건, Major 0건(PM이 미루기로 기록한 것 제외), 리뷰어가 맡은 테스트 전부 통과. 그 외는 CHANGES_REQUESTED. (dba 쿼리 리뷰는 테스트 조건 없이 Blocker·Major 기준만 적용한다)
 - 리뷰 항목마다 고칠 담당을 적는다: `(담당: be-domain | be-api | dba | fe-feature | fe-design-system | infra)`.
+- mobile-reviewer도 이 기준을 따르고, 고칠 담당에 `mobile-feature`를 쓴다. <!--mobile-->
 - 보안 문제의 심각도 예시는 security-reviewer 지침의 "판정"을 따른다 (악용 가능 = Blocker).

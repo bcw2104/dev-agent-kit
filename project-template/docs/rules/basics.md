@@ -17,6 +17,7 @@
 ## Git
 - 커밋·푸시는 **PM이 지시할 때 그 변경을 만든 담당**이 PM이 만들어 둔 현재 브랜치에 한다. 리뷰와 QA를 통과한 뒤 저장소별·작업 단위로 나눈다.
   - 커밋하는 담당: be-api, be-domain, dba, fe-feature, fe-design-system, infra, 그리고 자기 테스트 코드를 커밋하는 be-reviewer·fe-reviewer.
+  - 모바일: mobile-feature, 그리고 자기 테스트 코드를 커밋하는 mobile-reviewer. <!--mobile-->
   - 커밋하지 않는 역할: security-reviewer, planning-researcher, planning-spec, qa.
 - `git add <경로>`로 자기 변경만 올린다 (`git add .`·`-A` 금지). 커밋 전에 `git diff --cached`로 비밀값이 없는지 본다.
 - 브랜치·태그 생성·전환, 다른 브랜치로 푸시, 머지, rebase, reset, cherry-pick, revert, stash, pull, force push, PR 생성·머지는 PM만 한다 (가드 훅이 에이전트의 이 명령을 막는다).

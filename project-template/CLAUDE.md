@@ -18,13 +18,15 @@
 | 프론트 | `fe-feature` | 프론트 골격·설정, 기능별 화면, API 연동 | 0·4단계 |
 | 프론트 | `fe-design-system` | 디자인 토큰, 공통 컴포넌트·레이아웃 (shared/ui) | 0단계 집중, 이후 필요 시 |
 | 프론트 | `fe-reviewer` | 프론트 테스트 기반·테스트 작성, 코드 리뷰 | 0·5단계 |
+| 모바일 | `mobile-feature` | 모바일 앱 골격·화면·API 연동 (플랫폼: {{MOBILE}}) | 0·4단계 | <!--mobile-->
+| 모바일 | `mobile-reviewer` | 모바일 테스트 기반·단위·UI 테스트 작성, 코드 리뷰 | 0·5단계 | <!--mobile-->
 | QA | `qa` | E2E 환경, 인수 조건 기반 E2E 테스트, 팀 테스트 누락 점검 | 0·6단계 |
 | 인프라 | `infra` | 로컬 환경, Dockerfile, CI/CD, 배포, 리버스 프록시, 클라우드 | 0·7단계, 필요 시 |
 | 보안 | `security-reviewer` | 보안 취약점 점검, 담당별 수정 요청 (코드는 고치지 않음) | 5단계(보안 민감 기능), 7단계 매번 |
 <!-- 프로젝트 전용 에이전트를 만들면 위 표에 행을 추가한다 -->
 
 ### 프로젝트 전용 에이전트
-위 12개는 키트에서 이 프로젝트로 복사한 것이라 이 저장소의 파일이다(키트 변경이 자동 반영되지 않는다). 이 프로젝트에만 필요한 에이전트도 `.claude/agents/`에 두고 `docs/templates/project-agents.md` 절차를 따른다 (만들기·교체는 CEO 승인). 등록하지 않은 에이전트에는 위임하지 않는다.
+위 공통 에이전트는 키트에서 이 프로젝트로 복사한 것이라 이 저장소의 파일이다(키트 변경이 자동 반영되지 않는다). 이 프로젝트에만 필요한 에이전트도 `.claude/agents/`에 두고 `docs/templates/project-agents.md` 절차를 따른다 (만들기·교체는 CEO 승인). 등록하지 않은 에이전트에는 위임하지 않는다.
 
 ## 2. 작업 흐름
 
@@ -38,9 +40,11 @@
                 백엔드: be-api(골격, 공통, 보안, /api/health, docs/api/_common.yaml)
                         → dba(인증을 서버 세션으로 정했을 때만: 세션 테이블 마이그레이션)
                 프론트: fe-feature(골격, 설정, shared/api, QueryClient·라우터, MSW, 공통 훅)
+                모바일: mobile-feature(플랫폼마다 따로 위임: 골격, 네트워크 계층, 환경별 API 주소) <!--mobile-->
 0-4 기반        (두 줄 병렬)
                 백엔드: be-reviewer(테스트 기반 + SmokeTest)
                 프론트: fe-reviewer(Vitest, MSW 서버) → fe-design-system(토큰, 기본 컴포넌트, 레이아웃)
+                모바일: mobile-reviewer(플랫폼마다: 단위·UI 테스트 기반) <!--mobile-->
 0-5 qa          e2e/ Playwright 프로젝트 + 로그인 없는 스모크 테스트 1개
 0-6 PM          "9. 명령어"를 실제 명령으로 고치고 다음을 확인한 뒤 infra에게 CI를 그 명령과 맞추게 한다:
                 전체 기동(DB→백엔드→프론트), 프록시로 /api/health 응답,
@@ -60,11 +64,14 @@
                ★ CEO 승인: API 계약과 DB 스키마 변경
 4. 구현        백엔드: be-domain → be-api(구현)
                프론트: fe-feature (백엔드가 없으면 MSW mock. 새 공통 컴포넌트는 fe-design-system에 요청)
+               모바일: mobile-feature (플랫폼마다 따로, 병렬 가능. 백엔드가 없으면 플랫폼 스킬 '테스트'의 API mock) <!--mobile-->
                두 쪽이 끝나면 PM이 로컬 환경과 시드를 올리고 fe-feature가 실제 백엔드와 연동을 확인한다
 5. 팀 리뷰     (병렬) be-reviewer / fe-reviewer / dba(새 쿼리가 있을 때) / security-reviewer(보안 민감 기능)
+               / mobile-reviewer(플랫폼마다. 모바일 화면의 인수 조건은 이 UI 테스트로 확인한다) <!--mobile-->
 6. QA          qa → PASS | FAIL
 7. 배포        security-reviewer(지난 배포 이후 전체, APPROVED여야 다음으로) → infra(배포 준비·명령)
                ★ CEO 승인: 배포 실행
+               모바일 앱은 infra가 CI로 서명된 빌드를 만들어 내부 테스트 배포까지 한다. 스토어 제출은 CEO 승인 <!--mobile-->
 ```
 
 ### 되돌림 경로

@@ -47,7 +47,12 @@ console.log("| 영역 | 이 프로젝트의 규칙 스킬 | 실제 코드에서 
 console.log(`| 백엔드 | ${pick(/^backend-|^(spring|python)-conventions$/)} | ${backendReal || (exists(P("backend")) ? "backend/ 있음(판별 못 함)" : "없음")} | ${skillFor("backend", backendReal)} |`);
 console.log(`| DB | ${pick(/^db-/)} | ${dbReal.join("+") || "찾지 못함"} | ${dbReal.length ? dbReal.map((d) => skillFor("db", d)).join(", ") : "-"} |`);
 console.log(`| 프론트 | ${pick(/^frontend-|^frontend-conventions$/)} | ${feReal || (exists(P("frontend")) ? "frontend/ 있음(판별 못 함)" : "없음")} | ${skillFor("frontend", feReal)} |`);
-console.log(`| 그 외 스킬 | ${skills.filter((s) => !/^(backend|db|frontend)-|-conventions$/.test(s)).join(", ") || "-"} | | |`);
+const mobDir = (pl) => [P("mobile", pl), P(pl)].find((d) => exists(d));
+const isIos = (d) => d && fs.readdirSync(d).some((f) => f.endsWith(".xcodeproj") || f.endsWith(".xcworkspace") || f === "Package.swift");
+const isAndroid = (d) => d && /com\.android\.(application|library)/.test(read(path.join(d, "app/build.gradle.kts")) + read(path.join(d, "app/build.gradle")) + read(path.join(d, "build.gradle.kts")) + read(path.join(d, "build.gradle")));
+const mobileReal = [isIos(mobDir("ios")) && "ios", isAndroid(mobDir("android")) && "android"].filter(Boolean);
+console.log(`| 모바일 | ${pick(/^mobile-/)} | ${mobileReal.join("+") || (exists(P("mobile")) ? "mobile/ 있음(판별 못 함)" : "없음")} | ${mobileReal.length ? mobileReal.map((m) => skillFor("mobile", m)).join(", ") : "-"} |`);
+console.log(`| 그 외 스킬 | ${skills.filter((s) => !/^(backend|db|frontend|mobile)-|-conventions$/.test(s)).join(", ") || "-"} | | |`);
 if (skills.some((s) => /-conventions$/.test(s))) issues.push("규칙 스킬 하나가 여러 영역을 담는 구조(*-conventions)다. 역할마다 안 쓰는 영역까지 미리 로드되는지 시작 비용으로 판단한다");
 
 // 2. 에이전트: 위임 흔적, 관련 폴더, 위임 1회 시작 비용
@@ -58,8 +63,8 @@ for (const r of reports) {
   countOf[name] = (countOf[name] || 0) + 1;
   const t = fs.statSync(r).mtime; if (!lastOf[name] || t > lastOf[name].t) lastOf[name] = { t, f: path.basename(path.dirname(r)) };
 }
-const area = (n) => /^(be-|dba)/.test(n) ? "backend/" : /^fe-/.test(n) ? "frontend/" : n === "qa" ? "e2e/" : n === "infra" ? "infra/·docker-compose·.github/" : /^planning-/.test(n) ? "docs/prd/" : "-";
-const areaExists = (n) => ({ "backend/": exists(P("backend")), "frontend/": exists(P("frontend")), "e2e/": exists(P("e2e")), "docs/prd/": exists(P("docs/prd")) && fs.readdirSync(P("docs/prd")).some((f) => f.endsWith(".md")),
+const area = (n) => /^(be-|dba)/.test(n) ? "backend/" : /^fe-/.test(n) ? "frontend/" : /^mobile-/.test(n) ? "mobile/" : n === "qa" ? "e2e/" : n === "infra" ? "infra/·docker-compose·.github/" : /^planning-/.test(n) ? "docs/prd/" : "-";
+const areaExists = (n) => ({ "backend/": exists(P("backend")), "frontend/": exists(P("frontend")), "mobile/": exists(P("mobile")) || exists(P("ios")) || exists(P("android")), "e2e/": exists(P("e2e")), "docs/prd/": exists(P("docs/prd")) && fs.readdirSync(P("docs/prd")).some((f) => f.endsWith(".md")),
   "infra/·docker-compose·.github/": exists(P("infra")) || !!compose || exists(P(".github/workflows")) })[area(n)];
 const userSkills = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "skills");
 const agents = exists(agentDir) ? fs.readdirSync(agentDir).filter((f) => f.endsWith(".md")) : [];
