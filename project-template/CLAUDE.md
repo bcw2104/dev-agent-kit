@@ -30,7 +30,7 @@
 
 ### 0단계: 초기 세팅 (프로젝트당 1회, 기능 이름 `_project`)
 ```
-0-1 PM          "8. 기술 스택과 프로젝트 결정" 표를 기본값으로 채워 CEO에게 확인받고
+0-1 PM          "8. 기술 스택과 프로젝트 결정" 표를 규칙 스킬({{BACKEND}}, {{DB}}, {{FRONTEND}})의 "기본 결정값"으로 채워 CEO에게 확인받고
                 docs/adr/0001-project-setup.md 에 기록한다
                 ★ CEO 승인: 프로젝트 결정 → 8장 표를 확정값만 남겨 정리한다
 0-2 infra       docker-compose(DB), .env.example, 루트 .gitignore, CI 초안, 리버스 프록시 초안
@@ -128,7 +128,7 @@ PM이 인터뷰를 마친 뒤 1단계 전에 규모와 근거를 진행판 맨 �
 - 인수인계 지도는 기능마다 지금 단계와 다음 할 일 한 줄만 둔다. 끝난 항목과 지난 기록은 단계가 끝날 때마다 `docs/handoff/_archive.md` 맨 위로 옮긴다. `_archive.md`는 회고 때만 연다. 진행판과 리포트는 원본이라 옮기거나 지우지 않는다.
 
 ### CEO 지침을 키트에도 반영
-CEO의 새 지침이 이 프로젝트 한정이 아니면(세션·기록 관리, CI, 위임 방식 등) 키트 저장소 `dev-company-kit`에도 프로젝트 고유 이름을 뺀 같은 문구로 넣고 커밋·push까지 한다(따로 묻지 않음). PM 규칙은 `project-template/CLAUDE.md`, 에이전트 규칙은 `project-template/docs/rules/`, 에이전트 정의는 `project-template/.claude/agents/`, 외부 플러그인 관련은 `local/overlay/`. 보고에 키트 커밋 해시를 적는다.
+CEO의 새 지침이 이 프로젝트 한정이 아니면(세션·기록 관리, CI, 위임 방식 등) 키트 저장소 `dev-company-kit`에도 프로젝트 고유 이름을 뺀 같은 문구로 넣고 커밋·push까지 한다(따로 묻지 않음). PM 규칙은 `project-template/CLAUDE.md`, 에이전트 규칙은 `project-template/docs/rules/`, 에이전트 정의는 `project-template/.claude/agents/`, 스택별 지시는 `project-template/.claude/skills/`. 보고에 키트 커밋 해시를 적는다.
 
 ## 7. 승인 규칙
 

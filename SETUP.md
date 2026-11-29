@@ -11,8 +11,8 @@ dev-agent-kit/
 ├── .gitattributes           # .sh 파일을 LF로 유지 (Windows 클론 대비)
 ├── install.sh               # 전역 설정(global/)을 ~/.claude에 설치·갱신 (한 방향, 다시 실행해도 안전)
 ├── hooks/guard.js           # 가드 훅: 키트 에이전트의 금지 git 명령(역할별)·소유 영역 밖 수정 차단 (install.sh가 등록)
-├── init-project.sh          # 프로젝트에 CLAUDE.md와 docs/ 적용
-├── local/                   # (git 제외) 이 PC에만 쓰는 설정: 외부 플러그인 지시(overlay/), 권한·env(permissions.json)
+├── init-project.sh          # 프로젝트에 템플릿 적용 (고른 스택의 규칙 스킬만 복사)
+├── plugins.sh               # (선택) 지침이 "설치돼 있으면" 쓰는 외부 플러그인 설치
 ├── tests/                   # install_test.sh(설치), harness_test.sh(참조 정합성), guard_test.sh(가드 훅)
 ├── global/                  # 사용자 범위(~/.claude)에 설치되는 것
 │   ├── skills/              # agent-template(/agent-template 명령), harness-optimize(/harness-optimize 명령)
@@ -20,8 +20,7 @@ dev-agent-kit/
 └── project-template/        # 프로젝트마다 복사되는 것
     ├── CLAUDE.md            # PM용 운영 규칙. docs/rules/를 @로 불러온다 (키트 에이전트는 CLAUDE.md를 받지 않고 필요한 docs/rules 파일만 읽는다)
     ├── .claude/agents/      # 공통 에이전트 12개 (프로젝트로 복사)
-    ├── .claude/skills/      # 규칙 스킬 spring-conventions, frontend-conventions, python-conventions (프로젝트로 복사)
-    ├── .claude/office.json  # agent-office 부서 배치 (기획·백엔드·DBA·프론트엔드·QA·인프라·보안)
+    ├── .claude/skills/      # 스택 규칙 스킬: backend-spring·backend-python, frontend-common, frontend-react·frontend-vue (고른 것만 복사). 새 스택 추가 방법은 그 폴더의 README.md
     └── docs/                # research, prd, screens, api, db, adr, handoff(에이전트 리포트), rules(에이전트가 읽는 규칙: basics, ownership, handoff, stack, review, frontend, qa), templates
 ```
 
@@ -57,7 +56,7 @@ chmod +x install.sh init-project.sh
 - `~/.claude/settings.json`의 `hooks.PreToolUse`에 가드 훅(`hooks/guard.js`)이 등록된다. 키트 서브에이전트 중 커밋하지 않는 역할(security-reviewer, planning-researcher, planning-spec, qa)의 커밋·푸시 등 git 쓰기 명령과, 모든 키트 서브에이전트의 브랜치 생성·전환, 머지, rebase, reset, cherry-pick, revert, stash, pull, force push, PR 생성·머지를 막는다. 구현 담당과 리뷰어는 PM 지시에 따라 커밋·푸시할 수 있다 (`docs/rules/basics.md` "Git"). 읽기 위주 역할(security-reviewer, planning-researcher, planning-spec)이 소유 영역 밖 파일을 Edit/Write로 고치는 것도 막는다. 메인 세션(PM)과 키트 밖 에이전트, 그리고 키트 규칙을 쓰지 않는 프로젝트(`docs/rules/basics.md`가 없는 프로젝트. 같은 이름의 qa·infra 담당이 있어도)에는 적용되지 않는다. Bash로 파일을 쓰는 것은 막지 못하는 보조 장치다.
 - 예전 버전이 등록한 자동 동기화 훅(`dev-company-kit sync`)이 있으면 지운다.
 - 키트 폴더는 `git clone`한 폴더로 둔다. 새 버전은 `git pull` 후 `./install.sh`로 받는다 (아래 4장). 키트를 직접 고쳐 쓸 거면 포크(fork)해서 그 포크를 clone한다.
-- 외부 플러그인·스킬은 키트에 들어 있지 않다. 쓰고 싶으면 각자 설치하고, 에이전트에 덧붙일 지시는 키트 폴더의 `local/`(git에 올라가지 않음)에 둔다 (아래 "로컬 전용 설정").
+- 외부 플러그인은 선택이다. 쓰려면 `./plugins.sh`로 설치한다 (아래 "외부 플러그인 (선택)").
 
 ## 2. 설치 확인
 
@@ -70,10 +69,12 @@ chmod +x install.sh init-project.sh
 
 새 프로젝트(또는 기존 프로젝트)마다 실행한다.
 ```bash
-./init-project.sh <프로젝트 경로>
+./init-project.sh --list                                        # 고를 수 있는 스택과 추천 상황
+./init-project.sh --backend spring --frontend react <프로젝트 경로>
 ```
-- `CLAUDE.md`, `.claude/agents/`(공통 에이전트 12개), `.claude/skills/`(규칙 스킬 3개), `.claude/office.json`, `docs/` 폴더가 생긴다. 이미 있는 파일은 덮어쓰지 않는다. 프로젝트에서 `/agent-template`로 실행해도 같다. `office.json`은 agent-office 뷰어가 에이전트를 부서별 방에 앉히고 각자 관련 규칙을 보여 주는 설정이다 (뷰어를 안 써도 해롭지 않다). 기존 `office.json`은 덮어쓰지 않는다. 기존 `CLAUDE.md`가 있으면 덮어쓰지 않고 `CLAUDE.dev-company.md`로 저장되므로 두 파일을 병합한다.
-- 그 다음 그 프로젝트에서 Claude Code를 열고 **"0단계(초기 세팅)부터 시작해"**라고 요청한다. PM(메인 세션)이 `CLAUDE.md`의 **8. 기술 스택과 프로젝트 결정**을 기본값으로 채워 확인을 받고, 골격·테스트 기반·E2E 환경을 만든 뒤 **9. 명령어**를 실제 명령으로 고친다.
+- 프로젝트에서 `/agent-template`로 실행하면 스택을 추천과 함께 물어본 뒤 이 명령을 실행한다.
+- `CLAUDE.md`, `.claude/agents/`(공통 에이전트 12개, 스택과 무관), `.claude/skills/`(고른 백엔드 스킬 + `frontend-common` + 고른 프론트 스킬), `docs/` 폴더가 생긴다. 이미 있는 파일은 덮어쓰지 않는다. 복사하는 파일의 `{{BACKEND}}`·`{{DB}}`·`{{FRONTEND}}`는 고른 스킬 이름으로 바뀐다. 기존 `CLAUDE.md`가 있으면 덮어쓰지 않고 `CLAUDE.dev-company.md`로 저장되므로 두 파일을 병합한다.
+- 그 다음 그 프로젝트에서 Claude Code를 열고 **"0단계(초기 세팅)부터 시작해"**라고 요청한다. PM(메인 세션)이 `CLAUDE.md`의 **8. 기술 스택과 프로젝트 결정**을 규칙 스킬의 "기본 결정값"으로 채워 확인을 받고, 골격·테스트 기반·E2E 환경을 만든 뒤 **9. 명령어**를 실제 명령으로 고친다.
 - 기존 프로젝트에 적용하면 8장의 확정값을 실제 구성에 맞게 채우고, 저장소 구조가 다르면 3장 소유권 표의 경로도 맞춘다.
 - 프로젝트에만 필요한 에이전트도 그 프로젝트의 `.claude/agents/`에 둔다 (CLAUDE.md 1장 "프로젝트 전용 에이전트", 템플릿은 `docs/templates/agent.md`). 복사된 공통 에이전트는 프로젝트에 맞게 바로 고쳐 쓴다.
 - 프론트가 있는 프로젝트라면 Baseline 목표(기본 Widely available)가 맞는지 사용자에게 확인한다.
@@ -123,15 +124,8 @@ Windows 네이티브(Git Bash)에서 세팅한다. WSL 안에서 설치하면 WS
 - 에이전트·스킬·문서를 고친 뒤에는 `bash tests/harness_test.sh`(가드 훅을 고쳤으면 `tests/guard_test.sh`, 설치 스크립트를 고쳤으면 `tests/install_test.sh`도)로 확인한다.
 - 키트 폴더를 옮기면 `./install.sh`를 다시 실행해 가드 훅 경로를 갱신한다.
 
-## 로컬 전용 설정 (`local/`, git에 올라가지 않음)
+## 외부 플러그인 (선택)
 
-외부 플러그인·스킬에 관한 지시는 공개 저장소에 두지 않고 키트 폴더의 `local/`에 둔다. 이 폴더는 `.gitignore`에 있어 push되지 않고, PC마다 따로 둔다.
-
-| 경로 | 쓰임 |
-|---|---|
-| `local/overlay/<키트 경로>` | 그 키트 파일 끝에 덧붙일 내용. 예: `local/overlay/project-template/.claude/agents/be-api.md`는 `init-project.sh`가 만드는 프로젝트의 `.claude/agents/be-api.md`에, `local/overlay/global/skills/harness-optimize/SKILL.md`는 `~/.claude/skills/harness-optimize/SKILL.md`에 붙는다 |
-| `local/permissions.json` | 이 PC에만 넣을 권한 규칙·env. 형식은 `global/settings/permissions.json`과 같다 |
-
-- `install.sh`·`init-project.sh`가 복사할 때 `<!-- local-overlay -->` 블록으로 덧붙인다. 블록 안 내용은 복사된 파일에서 고치지 말고 `local/overlay/`에서 고친다 (`~/.claude` 쪽은 다음 설치 때 덮어쓴다).
-- 다른 PC에도 같은 설정을 쓰려면 `local/` 폴더를 직접 복사한다.
-
+키트 지침은 몇몇 외부 플러그인 스킬을 **설치돼 있으면** 쓴다 (에이전트의 "플러그인 스킬 (설치돼 있으면)" 절, `docs/rules/basics.md`의 "플러그인"). 없어도 키트는 그대로 동작한다.
+- 설치: 키트 폴더에서 `./plugins.sh` (engineering, data, modern-web-guidance, impeccable, security-guidance).
+- 설치한 플러그인 스킬 이름이 지침과 다르면(`claude plugin list`로 확인) `project-template/`의 해당 절을 고친다.

@@ -8,7 +8,7 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 fail() { echo "FAIL: $*"; exit 1; }
 ok()   { echo "ok - $*"; }
 
-# 키트 사본 (local/ 없이)
+# 키트 사본
 mkdir -p "$T/kit"; cp -R "$ROOT/install.sh" "$ROOT/global" "$ROOT/hooks" "$ROOT/project-template" "$T/kit/"
 C="$T/claude"; mkdir -p "$C"
 run() { CLAUDE_CONFIG_DIR="$C" bash "$T/kit/install.sh" >/dev/null; }
@@ -49,14 +49,8 @@ node -e '
   if (g.length !== 1 || !g[0].includes(guard)) fail("가드 훅 등록이 잘못됨: " + JSON.stringify(g));
   if (!s.permissions.deny.includes("Bash(git push *)")) fail("deny 규칙이 지워짐");
   if (!(s.permissions.ask || []).length) fail("ask 규칙이 병합되지 않음");
+  if (!s.env || !s.env.PONYTAIL_SUBAGENT_MATCHER) fail("env가 병합되지 않음");
 ' "$C/settings.json" "$T/kit/hooks/guard.js"
 ok "settings.json: 권한 병합, 가드 훅 1개, 동기화 훅 제거, 사용자 훅·deny 보존"
-
-# local/overlay 덧붙임
-mkdir -p "$T/kit/local/overlay/global/skills/harness-optimize"; echo LOCAL-ONLY > "$T/kit/local/overlay/global/skills/harness-optimize/SKILL.md"
-run
-grep -q LOCAL-ONLY "$C/skills/harness-optimize/SKILL.md" || fail "덧붙임이 붙지 않음"
-grep -q LOCAL-ONLY "$T/kit/global/skills/harness-optimize/SKILL.md" && fail "덧붙임이 저장소 파일에 들어감"
-ok "local/overlay 덧붙임"
 
 echo "all passed"

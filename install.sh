@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Dev Agent Kit 설치: 키트의 전역 설정을 ~/.claude에 한 방향으로 설치한다. 다시 실행해도 안전하다.
-# - global/skills/* (/agent-template, /harness-optimize) 를 ~/.claude/skills/에 복사한다 (local/overlay/global 덧붙임 포함)
-# - global/settings/permissions.json(+ local/permissions.json)을 settings.json에 병합하고 가드 훅(hooks/guard.js)을 등록한다
+# - global/skills/* (/agent-template, /harness-optimize) 를 ~/.claude/skills/에 복사한다
+# - global/settings/permissions.json을 settings.json에 병합하고 가드 훅(hooks/guard.js)을 등록한다
 # - 예전 버전이 남긴 자동 동기화 훅과 전역 키트 에이전트를 정리한다
 # 에이전트·규칙 스킬은 전역에 두지 않는다 (init-project.sh가 프로젝트마다 복사).
 # 키트를 고쳤거나 git pull로 새 버전을 받았으면 다시 실행한다.
@@ -11,7 +11,6 @@ set -euo pipefail
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SRC="$KIT_DIR/global"
-OVERLAY="$KIT_DIR/local/overlay/global"
 BACKUP_DIR="$CLAUDE_DIR/backup-dev-company-$(date +%Y%m%d-%H%M%S)"
 
 command -v node >/dev/null 2>&1 || { echo "! node가 없다. node 18 이상을 설치한 뒤 다시 실행한다"; exit 1; }
@@ -27,9 +26,7 @@ backup() {  # $1 = ~/.claude 기준 상대 경로
 TMP="$(mktemp)"; trap 'rm -f "$TMP"' EXIT
 KIT_ESC="$(printf '%s' "$KIT_DIR" | sed 's/[&|\\]/\\&/g')"   # 스킬의 {{KIT_DIR}}를 이 PC의 키트 경로로 바꾼다
 while IFS= read -r p; do
-  { sed "s|{{KIT_DIR}}|$KIT_ESC|g" "$SRC/$p"
-    [ -f "$OVERLAY/$p" ] && { printf '\n%s\n' '<!-- local-overlay: 이 블록은 키트의 local/overlay에서 온다. 여기서 고치지 말고 그 파일을 고친다 -->'; cat "$OVERLAY/$p"; printf '%s\n' '<!-- /local-overlay -->'; }
-  } > "$TMP"
+  sed "s|{{KIT_DIR}}|$KIT_ESC|g" "$SRC/$p" > "$TMP"
   dst="$CLAUDE_DIR/$p"
   cmp -s "$TMP" "$dst" && continue
   [ -f "$dst" ] && backup "$p"
@@ -50,17 +47,11 @@ fi
 # 3. settings.json: 권한 규칙·env 병합, 가드 훅 등록, 예전 자동 동기화 훅 제거
 node -e '
   const fs = require("fs"), path = require("path");
-  const [settingsPath, rulesPath, localPath, guardPath, backupPath] = process.argv.slice(1);
+  const [settingsPath, rulesPath, guardPath, backupPath] = process.argv.slice(1);
   const raw = fs.existsSync(settingsPath) ? fs.readFileSync(settingsPath, "utf8").trim() : "";
   const s = raw ? JSON.parse(raw) : {};
   const before = JSON.stringify(s);
   const rules = JSON.parse(fs.readFileSync(rulesPath, "utf8"));
-  // 이 PC 전용 규칙(local/permissions.json, git 제외)을 함께 병합한다
-  if (fs.existsSync(localPath)) {
-    const extra = JSON.parse(fs.readFileSync(localPath, "utf8"));
-    for (const k of ["ask", "allow", "remove"]) rules[k] = (rules[k] || []).concat(extra[k] || []);
-    rules.env = { ...(rules.env || {}), ...(extra.env || {}) };
-  }
   const p = s.permissions = s.permissions || {};
   // remove 목록은 ask·allow에서 지운다 (키트가 그 목록에 원하는 규칙은 남긴다). deny는 사용자가 건 안전장치라 건드리지 않는다
   const remove = new Set(rules.remove || []);
@@ -91,7 +82,7 @@ node -e '
     fs.writeFileSync(settingsPath, JSON.stringify(s, null, 2) + "\n");
     console.log("~ settings.json: 권한 규칙·env·가드 훅 반영");
   }
-' "$CLAUDE_DIR/settings.json" "$SRC/settings/permissions.json" "$KIT_DIR/local/permissions.json" "$KIT_DIR/hooks/guard.js" "$BACKUP_DIR/settings.json"
+' "$CLAUDE_DIR/settings.json" "$SRC/settings/permissions.json" "$KIT_DIR/hooks/guard.js" "$BACKUP_DIR/settings.json"
 
 [ -d "$BACKUP_DIR" ] && echo "  덮어쓰기 전 백업: $BACKUP_DIR"
-echo "== 완료. 새 프로젝트에는 ./init-project.sh <프로젝트 경로>"
+echo "== 완료. 새 프로젝트에는 그 폴더의 Claude Code에서 /agent-template (또는 ./init-project.sh --list)"

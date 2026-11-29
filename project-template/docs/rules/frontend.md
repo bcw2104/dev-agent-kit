@@ -5,9 +5,9 @@
 ## 웹 플랫폼 기준
 - **Baseline 목표**는 `docs/rules/stack.md` 표의 "웹 Baseline 목표" 행을 따른다.
 - 우선순위:
-  - **어떤 웹 API/HTML/CSS 기능을 쓸지** → Baseline 목표 안의 네이티브 기능 우선 (설치된 웹 플랫폼 가이드 스킬이 있으면 그것으로 확인)
-  - **폴더 구조, 상태관리, API 클라이언트, 네이밍** → `frontend-conventions`
-  - 예: `shared/ui`의 Modal은 frontend-conventions 위치에 두되, 구현은 네이티브 `<dialog>`로 한다.
+  - **어떤 웹 API/HTML/CSS 기능을 쓸지** → Baseline 목표 안의 네이티브 기능 우선 (플러그인 스킬 `modern-web-guidance`가 설치돼 있으면 그것으로 웹 기능과 Baseline 상태를 확인한다)
+  - **폴더 구조, 상태관리, API 클라이언트, 네이밍** → `frontend-common`, 프레임워크 코드는 프레임워크 스킬(`frontend-<스택>`)
+  - 예: `shared/ui`의 Modal은 `frontend-common` 위치에 두되, 구현은 네이티브 `<dialog>`로 한다.
 - 커스텀 JS로 구현하기 전에 같은 일을 하는 네이티브 기능(dialog, popover, details, container queries, 폼 검증 등)이 Baseline 목표 안에 있는지 먼저 확인한다.
 
 ## 화면 확인은 스크립트로 (토큰 절감)

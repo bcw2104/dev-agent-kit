@@ -8,13 +8,13 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 2. 그 폴더에서 Claude Code를 열고 이렇게 말한다:
    > SETUP.md 읽고 세팅해줘
 
-직접 하려면 `./install.sh`. Windows는 Git Bash에서 같은 방법으로 하고, 주의할 점은 SETUP.md "Windows에서 세팅하기"에 있다.
+직접 하려면 `./install.sh`. 지침이 "설치돼 있으면" 쓰는 외부 플러그인(웹 플랫폼 가이드, 코드 리뷰, SQL 등)은 선택이고 `./plugins.sh`로 설치한다. Windows는 Git Bash에서 같은 방법으로 하고, 주의할 점은 SETUP.md "Windows에서 세팅하기"에 있다.
 
 ## 새 프로젝트 시작
 
-1. 프로젝트 폴더에서 Claude Code를 열고 `/agent-template`을 입력한다 (다른 폴더에 적용하려면 `/agent-template ~/projects/my-app`). 직접 하려면 키트 폴더에서 `./init-project.sh <프로젝트 경로>`.
+1. 프로젝트 폴더에서 Claude Code를 열고 `/agent-template`을 입력한다 (다른 폴더에 적용하려면 `/agent-template ~/projects/my-app`).
 
-   운영 규칙(`CLAUDE.md`), 에이전트 12명과 규칙 스킬(`.claude/`), 문서 폴더(`docs/`)가 그 프로젝트에 **복사**된다. 이미 있는 파일은 덮어쓰지 않는다.
+   백엔드·DB·프론트 스택을 물어본다. 프로젝트 성격에 맞는 추천이 맨 위에 나오니 고르기만 하면 된다. 운영 규칙(`CLAUDE.md`), 에이전트 12명, **고른 스택의 규칙 스킬만**(`.claude/`), 문서 폴더(`docs/`)가 그 프로젝트에 복사된다. 이미 있는 파일은 덮어쓰지 않는다. 직접 하려면 키트 폴더에서 `./init-project.sh --backend spring --db mysql --frontend react <경로>`.
 2. 그 프로젝트의 Claude Code에 말한다:
    > 0단계(초기 세팅)부터 시작해
 
@@ -41,7 +41,17 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 | 보안 | security-reviewer (코드는 고치지 않고 담당별로 수정 요청) |
 
 - 모델은 모두 `model: opus`(Max 플랜 기준, 최신 버전을 자동으로 쓴다). 사용 한도에 자주 걸리면 `fe-feature`, 다음으로 `qa`를 `model: sonnet`으로 내린다.
-- agent-office 뷰어를 쓰면 `.claude/office.json`의 부서 배치대로 방이 나뉘어 보인다.
+
+## 스택
+
+| 영역 | 고를 수 있는 스택 |
+|---|---|
+| 백엔드 | Spring(Spring Boot + JPA/QueryDSL/MyBatis), Python(FastAPI + SQLAlchemy + Alembic) |
+| DB | MySQL, PostgreSQL (어느 백엔드와도 조합할 수 있다) |
+| 프론트 | React, Vue (둘 다 TypeScript + Vite) |
+
+- 에이전트는 스택과 무관하게 역할만 정의하고, 경로·명령·코드 패턴 같은 스택 지시는 스택별 규칙 스킬(`project-template/.claude/skills/`)에만 있다. 에이전트는 고른 스택의 스킬을 미리 불러와 쓴다.
+- **스택 추가**: 같은 영역의 기존 스킬을 복사해 `backend-<스택>`, `db-<엔진>`, `frontend-<스택>` 폴더를 만들고 필수 절을 채우면 `/agent-template` 선택지에 바로 나온다. 에이전트는 고치지 않는다. 필수 절과 절차는 `project-template/.claude/skills/README.md`.
 
 ## 프로젝트에 맞게 고치기
 

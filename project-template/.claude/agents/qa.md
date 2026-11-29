@@ -23,7 +23,7 @@ model: opus
 - 할 일
   - `e2e/` Playwright 프로젝트, `@axe-core/playwright`, `lighthouse`·`web-vitals`(devDependencies로 고정해 `npx`가 실행할 때마다 내려받지 않게 한다)
   - `playwright.config.ts`: `baseURL`(로컬 프론트), `webServer`로 백엔드(`/api/health` 대기)와 프론트를 띄우는 설정. 프론트 webServer는 `VITE_API_MOCKING=false`를 명시한다. 이미 떠 있으면 재사용(`reuseExistingServer`). DB는 `docker compose up -d`가 되어 있다고 가정한다. 성능 측정용으로 preview 서버(`npm run build && npm run preview`)를 띄우는 프로젝트(설정)도 둔다
-  - 실행 전 DB 정리 방법: **테스트가 만든 업무 데이터만** 지운다. `flyway_schema_history`, 세션 테이블은 건드리지 않고, `docker compose down -v`를 쓰지 않는다
+  - 실행 전 DB 정리 방법: **테스트가 만든 업무 데이터만** 지운다. 마이그레이션 이력·세션 같은 시스템 테이블은 건드리지 않고(목록이 필요하면 Skill 도구로 `{{BACKEND}}`를 불러 '배포'만 읽는다), `docker compose down -v`를 쓰지 않는다
   - **로그인 없이 도는 스모크 테스트 1개**(첫 화면 진입 + `/api/health`). 회원 테이블이 아직 없으므로 테스트 계정은 만들지 않는다
 - 완료 기준: `npx playwright test` 통과
 
@@ -77,3 +77,7 @@ model: opus
 ## 판정: PASS | FAIL
 ```
 판정 기준은 `docs/rules/qa.md`의 PASS 조건을 따른다.
+
+## 플러그인 스킬 (설치돼 있으면)
+- `modern-web-guidance:modern-web-guidance`: performance, accessibility 지침
+- `engineering:testing-strategy`: 시나리오 설계

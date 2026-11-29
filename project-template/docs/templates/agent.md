@@ -2,7 +2,7 @@
 name: {영문-kebab-case-이름}
 description: {무엇을 맡고 언제 투입하는지 한두 문장. PM이 위임할 에이전트를 고를 때 이 문장을 읽는다}
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
-skills: {항상 쓰는 스킬. 예: frontend-conventions 또는 프로젝트 스킬. 필요 없으면 이 줄을 지운다}
+skills: {항상 쓰는 스킬. 예: 백엔드 역할이면 {{BACKEND}}, 프론트 역할이면 frontend-common과 {{FRONTEND}}, 또는 프로젝트 스킬. 필요 없으면 이 줄을 지운다}
 omitClaudeMd: true
 model: opus
 ---
@@ -11,10 +11,10 @@ model: opus
 프로젝트 전용 에이전트 템플릿 (CLAUDE.md 1장 "프로젝트 전용 에이전트", 세부 규칙은 docs/templates/project-agents.md)
 - 이 파일을 .claude/agents/{이름}.md 로 복사해서 채운다. docs/templates/ 에 있는 이 원본은 고치지 않는다.
 - 공통 에이전트를 고치는 경우에는 이 템플릿을 쓰지 말고 .claude/agents/{그 이름}.md 를 바로 고친다.
-- 백엔드 역할이면 frontmatter에 백엔드 규칙 스킬을 고정하지 말고, 본문에 "`docs/rules/stack.md` '백엔드 규칙 스킬 고르기'대로 규칙 스킬을 불러온다"를 넣는다 (Spring·Python 프로젝트 모두에서 맞는 스킬을 쓰게).
+- 본문에는 스택과 무관한 역할·책임만 쓴다. 경로·명령·코드 패턴은 규칙 스킬의 같은 제목 절(예: '명령어', '테스트')을 가리킨다. 스킬에 없는 스택 지시가 필요하면 에이전트가 아니라 그 스킬에 넣는다.
 - tools: 필요한 것만 남긴다. 문서만 쓰는 역할이면 Bash를 빼도 된다. Agent는 넣지 않는다 (위임은 PM만 한다).
 - 지침은 평이한 문장으로 쓴다. Claude가 이미 아는 일반 지식(정규화, OWASP 등)은 적지 말고 이 팀만의 결정과 기준만 적는다.
-- 만든 뒤 CLAUDE.md 1장 조직표, 2장 작업 흐름, `docs/rules/ownership.md` 표, `.claude/office.json` 부서에 등록한다. 등록하지 않으면 PM이 위임하지 않는다.
+- 만든 뒤 CLAUDE.md 1장 조직표, 2장 작업 흐름, `docs/rules/ownership.md` 표에 등록한다. 등록하지 않으면 PM이 위임하지 않는다.
 - 이 주석 블록은 채운 뒤 지운다.
 -->
 
