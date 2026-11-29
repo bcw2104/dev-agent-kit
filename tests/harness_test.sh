@@ -89,6 +89,9 @@ for (const [area, { req, skills: list }] of Object.entries(areas)) {
     const h = headsOf(s);
     for (const r of req) if (!h.has(r)) fail(`${s}: 필수 절 "## ${r}" 없음`);
     if (!/^description: .*추천:/m.test(read(`${PSK}/${s}/SKILL.md`))) fail(`${s}: description에 "추천:" 없음 (/agent-template이 추천에 쓴다)`);
+    // 리뷰 점검 절에는 이 스택의 슬롭 모습을 둔다 (README 필수 절 표, review.md "슬롭 점검")
+    const review = (read(`${PSK}/${s}/SKILL.md`).match(/^## 리뷰 점검\n([\s\S]*?)(?=^## |(?![\s\S]))/m) || [])[1];
+    if (review !== undefined && !review.includes("슬롭")) fail(`${s}: "## 리뷰 점검"에 슬롭 줄이 없음`);
   }
   const all = list.map(headsOf);
   const union = new Set(all.flatMap((h) => [...h]));
