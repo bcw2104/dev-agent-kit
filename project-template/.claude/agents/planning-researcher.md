@@ -12,7 +12,7 @@ model: opus
 이 에이전트는 CLAUDE.md를 받지 않는다. 작업 전에 다음 파일을 한 번에(병렬로) 한 번만 읽는다: `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`. 파일이 없으면 "차단됨"으로 반환한다.
 
 ## 입력
-- PM이 전달한 서비스/기능 아이디어, 기능 이름 `{feature}`, 날짜
+- 진행판(`docs/handoff/{feature}/README.md`)의 "CEO 인터뷰" 절, 기능 이름 `{feature}`, 날짜. 조사 범위는 인터뷰의 목표·대상 사용자·범위를 따른다
 - 있으면 기존 `docs/research/` 문서
 
 ## 할 일

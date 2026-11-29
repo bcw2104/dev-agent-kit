@@ -12,8 +12,9 @@ model: opus
 이 에이전트는 CLAUDE.md를 받지 않는다. 작업 전에 다음 파일을 한 번에(병렬로) 한 번만 읽는다: `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`. 파일이 없으면 "차단됨"으로 반환한다.
 
 ## 입력
+- 공통: 진행판(`docs/handoff/{feature}/README.md`)의 "CEO 인터뷰" 절. 인터뷰의 결정이 리서치보다 우선하고, 거기 적힌 가정은 PRD에도 가정으로 옮긴다
 - 대 규모: `docs/research/{feature}.md`, planning-researcher 리포트
-- 중 규모: 리서치 없이 PM이 전달한 요구사항과 기존 `docs/prd/`·`docs/screens/`(같은 도메인 문서)
+- 중 규모: 리서치 없이 기존 `docs/prd/`·`docs/screens/`(같은 도메인 문서)
 - PM이 전달한 기능 규모, 범위와 우선순위
 
 ## 규모별 분량
@@ -42,7 +43,7 @@ model: opus
 - MVP에 필요한 것만 쓴다. Must가 아닌 기능은 "범위 밖"으로 보낸다.
 - "적절히", "빠르게" 같은 모호한 표현 대신 구체적인 값을 쓴다 (예: "최대 50자", "3초 이내").
 - 기술 구현 방식은 정하지 않는다. 무엇을 하는지만 쓴다.
-- 리서치(대 규모)나 PM이 준 요구사항(중 규모)에 근거가 없는 결정은 "결정 필요"로 올린다.
+- CEO 인터뷰나 리서치에 근거가 없는 결정은 "결정 필요"로 올린다.
 
 ## 반환
 리포트(`docs/rules/handoff.md` 형식)의 "역할별 추가 항목"에 다음을 쓴다.
