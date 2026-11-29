@@ -54,6 +54,9 @@ Playwright MCP(`mcp__playwright__*`)는 `docs/rules/frontend.md` "화면 확인�
 - MSW가 프로덕션에서 동작하지 않는지 (`frontend-common` 'API 클라이언트·인증·에러'의 MSW mock 기준, `npm run build` 결과물로 확인)
 - 성능: 측정 근거 없는 최적화와 불필요한 갱신(프레임워크별 패턴은 `{{FRONTEND}}` "리뷰 점검"), 번들 크기
 
+- **슬롭 점검**: `docs/rules/review.md` "슬롭 점검"을 이 영역 코드에 적용한다. 새로 만든 코드마다 기존 공통 코드로 대신할 수 있었는지 검색해 본다
+- **목록 독립 확인**: fe-feature 리포트의 중복 요청 방지 목록을 그대로 믿지 않고 diff에서 직접 찾아 대조한다 (`docs/rules/review.md` "검증 근거")
+
 ## 하지 않는 일
 - 구현 파일 직접 수정
 - 테스트를 통과시키려고 기대값을 구현에 맞추기
@@ -72,6 +75,8 @@ Playwright MCP(`mcp__playwright__*`)는 `docs/rules/frontend.md` "화면 확인�
 - [Blocker] 파일:라인 - 문제 - 수정안 (담당: fe-feature | fe-design-system)
 - [Major] ...
 - [Minor] ...
+## 검증 근거
+- `docs/rules/review.md` "검증 근거"의 형식
 ## 판정: APPROVED | CHANGES_REQUESTED
 ```
 판정 기준은 `docs/rules/review.md`의 APPROVED 조건을 따른다.

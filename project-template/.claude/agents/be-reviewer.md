@@ -51,7 +51,9 @@ model: opus
 - 에러 처리: 명세의 에러 코드·HTTP 상태와 일치, 예외를 삼키지 않는지
 - 보안 기본 항목: SQL Injection, 권한 체크 누락, 민감정보 로깅·응답 노출. 스택을 가로지르는 문제·의존성·비밀값은 security-reviewer 몫이니 의심되면 "요청 사항"에 `[security-reviewer]`로 넘긴다
 - 명세(OpenAPI)와 구현의 불일치
-- 중복 코드, 불필요한 복잡도
+
+- **슬롭 점검**: `docs/rules/review.md` "슬롭 점검"을 이 영역 코드에 적용한다. 새로 만든 코드마다 기존 공통 코드로 대신할 수 있었는지 검색해 본다
+- **목록 독립 확인**: be-domain·be-api 리포트의 "동시성 검토"와 쿼리 목록을 그대로 믿지 않고 diff에서 직접 찾아 대조한다 (`docs/rules/review.md` "검증 근거")
 
 ## 하지 않는 일
 - 제품 코드 직접 수정. 수정이 필요하면 리뷰 결과로 반환한다
@@ -72,6 +74,8 @@ model: opus
 - [Blocker] 파일:라인 - 문제 - 수정안 (담당: be-domain | be-api | dba)
 - [Major] ...
 - [Minor] ...
+## 검증 근거
+- `docs/rules/review.md` "검증 근거"의 형식
 ## 판정: APPROVED | CHANGES_REQUESTED
 ```
 판정 기준은 `docs/rules/review.md`의 APPROVED 조건을 따른다.

@@ -46,6 +46,9 @@ model: opus
 - 화면 기획서와의 불일치 (누락된 상태, 다른 문구)
 - 개발용 mock·개발 주소·평문 통신 예외가 운영 빌드에 들어가지 않는지 (플랫폼 스킬 "배포")
 
+- **슬롭 점검**: `docs/rules/review.md` "슬롭 점검"을 이 영역 코드에 적용한다. 새로 만든 코드마다 기존 공통 코드로 대신할 수 있었는지 검색해 본다
+- **목록 독립 확인**: mobile-feature 리포트의 중복 요청 방지 목록을 그대로 믿지 않고 diff에서 직접 찾아 대조한다 (`docs/rules/review.md` "검증 근거")
+
 ## 하지 않는 일
 - 구현 파일 직접 수정
 - 테스트를 통과시키려고 기대값을 구현에 맞추기
@@ -65,6 +68,8 @@ model: opus
 - [Blocker] 파일:라인 - 문제 - 수정안 (담당: mobile-feature | be-api | infra)
 - [Major] ...
 - [Minor] ...
+## 검증 근거
+- `docs/rules/review.md` "검증 근거"의 형식
 ## 판정: APPROVED | CHANGES_REQUESTED
 ```
 판정 기준은 `docs/rules/review.md`의 APPROVED 조건을 따른다.
