@@ -21,7 +21,7 @@
 | `docs/handoff/{feature}/{NN}-{에이전트}.md` | 그 리포트를 쓴 에이전트 (모든 에이전트가 자기 리포트를 쓴다) |
 | `backend/` (빌드·설정·공통 코드·API·도메인·테스트·마이그레이션 파일) | `{{BACKEND}}` "폴더 구조와 소유" 표의 담당 (be-api, be-domain, be-reviewer, dba). 그 표에 없는 `backend/` 파일은 be-api |
 | `frontend/` 설정·진입점 (`package.json`, lockfile, `vite.config.ts`, `tsconfig*`, ESLint, `index.html`, `src/main.ts(x)`, `.env.development`, `.env.example`, 프론트 `.gitignore`), `frontend/public/` | fe-feature (테스트 도구 devDependencies는 fe-reviewer가 직접 추가. `msw`는 개발 mock에도 쓰므로 fe-feature가 설치) |
-| `frontend/src/app/`, `features/`, `shared/api/`, `shared/hooks/`, `shared/lib/`, `mocks/` | fe-feature |
+| `frontend/src/app/`, `features/`, `shared/api/`, `shared/hooks/`(Vue는 `shared/composables/`), `shared/lib/`, `mocks/` | fe-feature |
 | `frontend/src/shared/ui/` (`layout/` 포함), `shared/styles/`, 디자인 토큰 | fe-design-system (예외: 0단계 0-3에 fe-feature가 `shared/styles/global.css` **빈 파일만** 만들어 `main.ts(x)`에서 import한다. 그 뒤 내용과 파일은 fe-design-system 소유) |
 | `frontend/**/*.test.ts(x)`, `frontend/src/test/`, `frontend/vitest.config.ts` | fe-reviewer |
 | `e2e/` (자체 `package.json`, `playwright.config.ts`, 시드·테스트 계정 포함) | qa |

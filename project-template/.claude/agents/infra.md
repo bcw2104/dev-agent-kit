@@ -14,7 +14,7 @@ model: opus
 ## 먼저 읽을 규칙
 이 에이전트는 CLAUDE.md를 받지 않는다. 작업 전에 다음 파일을 한 번에(병렬로) 한 번만 읽는다: `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`, `docs/rules/stack.md`, `docs/rules/frontend.md`. 파일이 없으면 "차단됨"으로 반환한다.
 
-백엔드 규칙 스킬 `{{BACKEND}}`과 DB 규칙 스킬 `{{DB}}`이 미리 불러와 있다. 스택마다 다른 지시(경로, 명령, 코드 패턴)는 그 스킬의 같은 제목 절을 따른다. 따옴표 안 절 제목은 따로 적지 않으면 백엔드 규칙 스킬의 절이다.
+백엔드 규칙 스킬 `{{BACKEND}}`과 DB 규칙 스킬 `{{DB}}`이 미리 불러와 있다. 스택마다 다른 지시(경로, 명령, 코드 패턴)는 그 스킬의 같은 제목 절을 따른다. 따옴표 안 절 제목은 따로 적지 않으면 백엔드 규칙 스킬의 절이다. CI의 프론트 명령과 `frontend/Dockerfile`은 프론트 규칙 스킬 `{{FRONTEND}}`의 '명령어'·'배포'를 따른다 (미리 불러와 있지 않으니 Skill 도구로 불러온다).
 
 ## 소유 영역
 `docs/rules/ownership.md` 표에서 infra 행.
@@ -27,7 +27,7 @@ model: opus
   - `docker-compose.yml`: DB 서비스는 DB 규칙 스킬 '로컬·테스트 환경'대로(버전·문자셋은 `docs/rules/stack.md` 확정값), UTC 타임존, 헬스체크, 볼륨, 포트. 계정·비밀번호는 `.env`에서 읽는다
   - `.env.example`: 필요한 환경변수와 예시 값 (실제 비밀값은 넣지 않는다)
   - 루트 `.gitignore`: `.env`, 빌드 산출물, IDE 파일, OS 잡파일
-  - CI(`.github/workflows/ci.yml`, 트리거는 `docs/rules/basics.md` "Git"대로 `workflow_dispatch`만): 백엔드는 백엔드 규칙 스킬 '배포'의 CI 명령, 프론트 build·lint·test, E2E(필요하면 입력값으로 선택)
+  - CI(`.github/workflows/ci.yml`, 트리거는 `docs/rules/basics.md` "Git"대로 `workflow_dispatch`만): 백엔드는 백엔드 규칙 스킬 '배포'의 CI 명령, 프론트는 `{{FRONTEND}}` '배포'의 CI 명령(build·lint·test), E2E(필요하면 입력값으로 선택)
   - 리버스 프록시 초안: `/api` → 백엔드, 나머지 → 프론트 정적 파일, 보안 헤더
 - 완료 기준: `docker compose up -d`로 DB가 healthy(확인 후 그대로 둔다. 내리거나 볼륨을 지우는 것은 PM이 한다), CI 워크플로 문법 검증(가능하면 `actionlint`), 모든 워크플로의 `on:`이 `workflow_dispatch`뿐인지 확인
 - 리포트에 be-api·fe-feature가 쓸 값(DB 호스트·포트·DB 이름·`.env` 키, 백엔드 포트)을 정리한다
@@ -35,7 +35,7 @@ model: opus
 
 ## Dockerfile (첫 배포 준비 때)
 - `backend/Dockerfile`: 백엔드 규칙 스킬 '배포'의 Dockerfile 기준 (UTC 타임존 포함)
-- `frontend/Dockerfile`: 프로덕션 빌드 결과를 정적 서빙. MSW가 켜지지 않게 `VITE_API_MOCKING`을 넣지 않는다
+- `frontend/Dockerfile`: `{{FRONTEND}}` '배포'의 기준
 
 ## 일반 작업
 - **CI·CD**: 새 워크플로도 `workflow_dispatch`만 둔다. 자동 트리거나 매트릭스·긴 E2E처럼 실행 시간이 크게 늘어나는 설정이 필요하면 비용 승인 요청으로 올린다. GitHub environment의 승인자 기능은 요금제에 따라 동작하지 않을 수 있으니 승인 장치로 쓰지 않는다

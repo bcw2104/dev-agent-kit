@@ -15,7 +15,7 @@ dev-agent-kit/
 ├── plugins.sh               # (선택) 지침이 "설치돼 있으면" 쓰는 외부 플러그인 설치
 ├── tests/                   # install_test.sh(설치), harness_test.sh(참조 정합성), guard_test.sh(가드 훅)
 ├── global/                  # 사용자 범위(~/.claude)에 설치되는 것
-│   ├── skills/              # agent-template(/agent-template 명령), harness-optimize(/harness-optimize 명령)
+│   ├── skills/              # agent-template, harness-optimize, stack-check (같은 이름의 / 명령)
 │   └── settings/            # 권한 규칙 permissions.json (ask: 확인 창, allow: 확인 없이 실행, remove: 지울 규칙)
 └── project-template/        # 프로젝트마다 복사되는 것
     ├── CLAUDE.md            # PM용 운영 규칙. docs/rules/를 @로 불러온다 (키트 에이전트는 CLAUDE.md를 받지 않고 필요한 docs/rules 파일만 읽는다)
@@ -26,7 +26,7 @@ dev-agent-kit/
 
 설치 범위 원칙:
 - **에이전트, 규칙 스킬, CLAUDE.md, docs/** → 프로젝트 범위(복사). 프로젝트마다 고쳐 쓰고, 다른 프로젝트의 에이전트 목록·컨텍스트에 끼어들지 않는다.
-- **/agent-template·/harness-optimize 스킬, 권한 규칙, 가드 훅** → 사용자 범위. 어느 프로젝트에서나 쓰는 도구와 안전장치다.
+- **/agent-template·/harness-optimize·/stack-check 스킬, 권한 규칙, 가드 훅** → 사용자 범위. 어느 프로젝트에서나 쓰는 도구와 안전장치다.
 
 ## 0. 사전 확인
 
@@ -47,7 +47,7 @@ git --version
 chmod +x install.sh init-project.sh
 ./install.sh
 ```
-- 전역 스킬 `agent-template`, `harness-optimize`가 `~/.claude/skills/`에 복사된다. `agent-template`의 `{{KIT_DIR}}`는 이 PC의 키트 경로로 바뀐다(키트 폴더를 옮기면 다시 설치). 예전 키트가 전역에 설치한 공통 에이전트·규칙 스킬이 있으면 백업 후 지운다(`~/.claude/backup-dev-company-{시각}/`).
+- 전역 스킬 `agent-template`, `harness-optimize`, `stack-check`가 `~/.claude/skills/`에 복사된다. 스킬의 `{{KIT_DIR}}`는 이 PC의 키트 경로로 바뀐다(키트 폴더를 옮기면 다시 설치). 예전 키트가 전역에 설치한 공통 에이전트·규칙 스킬이 있으면 백업 후 지운다(`~/.claude/backup-dev-company-{시각}/`).
 - 이 PC에 이미 있던 파일 중 키트와 내용이 다른 것은 `~/.claude/backup-dev-company-{시각}/`에 백업한 뒤 키트 내용으로 바꾼다. 키트에 없는 이 PC만의 에이전트·스킬은 건드리지 않는다.
 - `global/settings/permissions.json`의 규칙이 `~/.claude/settings.json`의 `permissions`에 병합된다 (사용자가 직접 넣은 규칙은 유지, 바뀌면 병합 전 백업).
   - `ask` (실행 직전 확인 창): `terraform apply`·`destroy` 같은 IaC 적용 명령, 워크플로 실행 `gh workflow run`·`gh run rerun`(CI·배포 모두 수동 실행만 두고, CI는 사용자 지시 때만 돌리므로), `docker push` 등. ask 규칙은 auto 모드에서도 적용된다
@@ -60,7 +60,7 @@ chmod +x install.sh init-project.sh
 
 ## 2. 설치 확인
 
-- `ls ~/.claude/skills`로 `agent-template`, `harness-optimize`가 있는지 확인한다.
+- `ls ~/.claude/skills`로 `agent-template`, `harness-optimize`, `stack-check`가 있는지 확인한다.
 - `~/.claude/settings.json`의 `permissions.ask`에 `Bash(terraform apply *)`, `Bash(docker push *)`와 같은 내용의 `PowerShell(...)` 규칙이, `permissions.allow`에 `Bash(git commit *)`, `Bash(git push *)`가 들어갔는지 확인한다.
 - `~/.claude/settings.json`의 `hooks.PreToolUse`에 `dev-company-kit guard` 명령이 하나 있고, `dev-company-kit sync` 명령은 없는지 확인한다.
 - `./install.sh`를 한 번 더 실행해 아무것도 바꾸지 않고 `== 완료`로 끝나는지 확인한다.
@@ -75,7 +75,7 @@ chmod +x install.sh init-project.sh
 - 프로젝트에서 `/agent-template`로 실행하면 스택을 추천과 함께 물어본 뒤 이 명령을 실행한다.
 - `CLAUDE.md`, `.claude/agents/`(공통 에이전트 12개, 스택과 무관), `.claude/skills/`(고른 백엔드 스킬 + `frontend-common` + 고른 프론트 스킬), `docs/` 폴더가 생긴다. 이미 있는 파일은 덮어쓰지 않는다. 복사하는 파일의 `{{BACKEND}}`·`{{DB}}`·`{{FRONTEND}}`는 고른 스킬 이름으로 바뀐다. 기존 `CLAUDE.md`가 있으면 덮어쓰지 않고 `CLAUDE.dev-company.md`로 저장되므로 두 파일을 병합한다.
 - 그 다음 그 프로젝트에서 Claude Code를 열고 **"0단계(초기 세팅)부터 시작해"**라고 요청한다. PM(메인 세션)이 `CLAUDE.md`의 **8. 기술 스택과 프로젝트 결정**을 규칙 스킬의 "기본 결정값"으로 채워 확인을 받고, 골격·테스트 기반·E2E 환경을 만든 뒤 **9. 명령어**를 실제 명령으로 고친다.
-- 기존 프로젝트에 적용하면 8장의 확정값을 실제 구성에 맞게 채우고, 저장소 구조가 다르면 3장 소유권 표의 경로도 맞춘다.
+- 기존 프로젝트에 적용하면 8장의 확정값을 실제 구성에 맞게 채우고, 저장소 구조가 다르면 3장 소유권 표와 백엔드 규칙 스킬 "폴더 구조와 소유" 표의 경로도 맞춘다.
 - 프로젝트에만 필요한 에이전트도 그 프로젝트의 `.claude/agents/`에 둔다 (CLAUDE.md 1장 "프로젝트 전용 에이전트", 템플릿은 `docs/templates/agent.md`). 복사된 공통 에이전트는 프로젝트에 맞게 바로 고쳐 쓴다.
 - 프론트가 있는 프로젝트라면 Baseline 목표(기본 Widely available)가 맞는지 사용자에게 확인한다.
 - 통합 테스트(Testcontainers)와 E2E에는 Docker가 필요하다 (macOS는 Docker Desktop 또는 OrbStack, Windows는 Docker Desktop).
@@ -118,7 +118,7 @@ Windows 네이티브(Git Bash)에서 세팅한다. WSL 안에서 설치하면 WS
 
 키트는 템플릿이라 자동 동기화를 두지 않는다. 저장소가 기준이고, 필요할 때 받아서 설치한다.
 
-- **키트 새 버전 받기**: 키트 폴더에서 `git pull` → `./install.sh`. 전역 설정(`/agent-template`, `/harness-optimize`, 권한 규칙, 가드 훅)이 갱신된다. 공통 에이전트·규칙 스킬(`project-template/`)은 다음 `init-project.sh`부터 적용되고, 이미 만든 프로젝트에는 필요할 때 직접 반영한다.
+- **키트 새 버전 받기**: 키트 폴더에서 `git pull` → `./install.sh`. 전역 설정(`/agent-template`, `/stack-check`, `/harness-optimize`, 권한 규칙, 가드 훅)이 갱신된다. 공통 에이전트·규칙 스킬(`project-template/`)은 다음 `init-project.sh`부터 적용되고, 이미 만든 프로젝트에는 필요할 때 직접 반영한다.
 - **다른 PC**: 키트를 clone하고 1장부터 같은 순서로 설치한다.
 - **키트 고치기**: 키트 폴더에서 고치고 commit·push한다. 전역 스킬은 `~/.claude/skills/`가 아니라 키트의 `global/skills/`를 고친 뒤 `./install.sh`로 설치한다 (`~/.claude`에서 고친 내용은 다음 설치 때 백업 후 덮어쓴다).
 - 에이전트·스킬·문서를 고친 뒤에는 `bash tests/harness_test.sh`(가드 훅을 고쳤으면 `tests/guard_test.sh`, 설치 스크립트를 고쳤으면 `tests/install_test.sh`도)로 확인한다.

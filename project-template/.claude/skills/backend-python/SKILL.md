@@ -37,12 +37,12 @@ uv tree                                                            # 의존성 �
 ```
 
 ## DB 연결
-`{{DB}}`에 해당하는 행만 쓴다. 표에 없는 DB와는 조합하지 않는다. Alembic은 async `env.py`로 같은 드라이버를 쓰므로 DB별 추가 모듈이 없다.
+아래 표에는 이 프로젝트가 고른 DB 행만 남는다 (프로젝트를 만들 때 다른 DB 행은 지운다). 표에 없는 DB와는 조합하지 않는다. Alembic은 async `env.py`로 같은 드라이버를 쓰므로 DB별 추가 모듈이 없다.
 
-| DB | 드라이버·URL | 연결 설정 | 시간 타입 매핑 | testcontainers 모듈 | 방언 insert·대량 적재 | 세션 테이블 스키마 |
-|---|---|---|---|---|---|---|
-| `db-mysql` | `aiomysql` (aio-libs가 유지하고 PyMySQL 기반이라 동작이 검증됨), `mysql+aiomysql://...?charset=utf8mb4` | `connect_args={"init_command": "SET time_zone='+00:00'"}` | `DATETIME`에는 타임존이 없으므로 `common/`의 `TypeDecorator`(`UTCDateTime`, impl `mysql.DATETIME(fsp=6)`) 하나로 쓴다: 저장할 때 aware → naive UTC로 바꾸고(naive가 들어오면 오류), 읽을 때 UTC tzinfo를 붙여 aware로 돌려준다 | `testcontainers[mysql]` (`MySqlContainer`) | 중복 무시·갱신은 `sqlalchemy.dialects.mysql.insert(...).on_duplicate_key_update(...)`, 대량 적재는 배치 `insert().values([...])` (`LOAD DATA`는 쓰지 않는다) | be-api 설계대로 Alembic 첫 리비전, DDL은 `{{DB}}` 'DDL 규칙' |
-| `db-postgresql` | `asyncpg`, `postgresql+asyncpg://...` | `connect_args={"server_settings": {"timezone": "UTC"}}` | `DateTime(timezone=True)` ↔ `timestamptz`. 드라이버가 aware 값을 돌려준다 | `testcontainers[postgres]` (`PostgresContainer`) | 중복 무시는 `sqlalchemy.dialects.postgresql.insert(...).on_conflict_do_nothing()`, 대량 적재는 배치 insert 또는 `COPY`(asyncpg `copy_records_to_table`) | be-api 설계대로 Alembic 첫 리비전, DDL은 `{{DB}}` 'DDL 규칙' |
+| DB | 드라이버·URL | 연결 설정 | 시간 타입 매핑 | testcontainers 모듈 | 방언 insert·대량 적재 | 세션 테이블 스키마 | 잠금·재시도 | 마이그레이션 주의 |
+|---|---|---|---|---|---|---|---|---|
+| `db-mysql` | `aiomysql` (aio-libs가 유지하고 PyMySQL 기반이라 동작이 검증됨), `mysql+aiomysql://...?charset=utf8mb4` | `connect_args={"init_command": "SET time_zone='+00:00'"}` | `DATETIME`에는 타임존이 없으므로 `common/`의 `TypeDecorator`(`UTCDateTime`, impl `mysql.DATETIME(fsp=6)`) 하나로 쓴다: 저장할 때 aware → naive UTC로 바꾸고(naive가 들어오면 오류), 읽을 때 UTC tzinfo를 붙여 aware로 돌려준다 | `testcontainers[mysql]` (`MySqlContainer`). 컨테이너의 기본 URL(`get_connection_url()`)은 pymysql 드라이버라 쓰지 않고, 컨테이너의 host·port·계정으로 `mysql+aiomysql://{user}:{password}@{host}:{port}/{db}?charset=utf8mb4`를 만든다 | 중복 무시·갱신은 `sqlalchemy.dialects.mysql.insert(...).on_duplicate_key_update(...)`, 대량 적재는 배치 `insert().values([...])` (`LOAD DATA`는 쓰지 않는다) | be-api 설계대로 Alembic 첫 리비전, DDL은 `db-mysql` 'DDL 규칙' | 재시도 대상: 데드락은 `OperationalError`이고 `e.orig.args[0] == 1213`. 이름 잠금 `GET_LOCK`·`RELEASE_LOCK`은 연결 단위라 `async with engine.connect() as conn:` 하나 안에서 잠그고 푼다 (세션 풀의 다른 연결에서 풀면 안 풀린다) | MySQL DDL은 트랜잭션이 아니다(실패해도 앞 DDL이 남는다): 리비전 하나에 되돌릴 수 있는 변경 하나만 넣고, 실패하면 남은 객체를 정리한 뒤 다시 적용한다 |
+| `db-postgresql` | `asyncpg`, `postgresql+asyncpg://...` | `connect_args={"server_settings": {"timezone": "UTC"}}` | `DateTime(timezone=True)` ↔ `timestamptz`. 드라이버가 aware 값을 돌려준다 | `testcontainers[postgres]` (`PostgresContainer`, URL은 `driver="asyncpg"`로 받는다) | 중복 무시는 `sqlalchemy.dialects.postgresql.insert(...).on_conflict_do_nothing()`, 대량 적재는 배치 insert 또는 `COPY`(asyncpg `copy_records_to_table`) | be-api 설계대로 Alembic 첫 리비전, DDL은 `db-postgresql` 'DDL 규칙' | 재시도 대상: SQLSTATE `40P01`(데드락)·`40001`(직렬화 실패). 판별은 `DBAPIError`의 `exc.orig.sqlstate`(SQLAlchemy asyncpg 어댑터가 asyncpg 예외의 SQLSTATE를 옮겨 둔다. 같은 값이 `pgcode`에도 있다)로 하고, 판별 함수는 `common/`에 하나만 둔다. 이름 잠금은 트랜잭션 범위 `pg_try_advisory_xact_lock`이라 같은 `session.begin()` 안에서 쓴다 | `CREATE INDEX CONCURRENTLY`는 `with op.get_context().autocommit_block():` 안에 쓴다 (트랜잭션 밖에서만 돈다) |
 
 ## 폴더 구조와 소유
 ```
@@ -91,7 +91,7 @@ backend/
   - 헬스체크 `GET /api/health` (공개, `ApiResponse.ok`)
   - Alembic 초기화: `migrations/env.py`가 ORM 메타데이터와 `../.env`를 읽게 한다
   - 완료 기준: 정적 검사 통과, `uv run python -c "import {app}.api_main"` 성공. 기동 명령은 리포트에 "미검증"으로 적는다
-- **dba** (서버 세션일 때): be-api 설계대로 세션 테이블을 첫 리비전(`0001_create_session.py`)으로 만들고 `docs/db/_project.md`에 기록한다. 이 시점에는 SmokeTest가 없으므로 SQL만 검토한다
+- **dba** (서버 세션일 때): be-api 설계대로 세션 테이블을 첫 리비전(`0001_create_session.py`)으로 만들고 `docs/db/_project.md`에 기록한다. 라이브러리 스키마가 아니라 직접 설계한 테이블이므로 DDL은 DB 규칙 스킬 'DDL 규칙'을 따른다. 이 시점에는 SmokeTest가 없으므로 `uv run alembic upgrade head --sql`(DB에 연결하지 않고 SQL만 출력)로 `op.create_table`이 만들 DDL을 뽑아 검토한다
 - **be-reviewer**: 테스트 의존성 그룹, 컨테이너·마이그레이션 픽스처, 앱 클라이언트 픽스처, 보안 기본 테스트, `tests/test_smoke.py` ("테스트"). 완료 기준 `uv run pytest` 통과
 
 ## 레이어 책임
@@ -151,7 +151,7 @@ class CursorPageResponse(CamelModel, Generic[T]): content, next_cursor (None이�
 - ORM 모델은 SQLAlchemy 2 스타일(`Mapped[...]`, `mapped_column`)이고 dba 마이그레이션과 정확히 일치시킨다. SmokeTest의 메타데이터 비교로 확인한다.
 - 모델을 바꿨다고 `alembic revision --autogenerate`로 마이그레이션을 직접 만들지 않는다(dba 담당).
 - 공통 컬럼 `created_at`, `updated_at`(DB 타입과 기본값은 `{{DB}}` 'DDL 규칙', 갱신 시 애플리케이션에서 UTC로 설정)은 `common/`의 타임스탬프 믹스인 하나로 쓴다.
-- 시간 컬럼은 'DB 연결'의 시간 타입 매핑, 금액은 `Numeric(p, s)` + `Decimal`, enum 성격 값은 `varchar`(SQLAlchemy `Enum`이면 `native_enum=False`).
+- 시간 컬럼은 'DB 연결'의 시간 타입 매핑, 금액은 `Numeric(p, s)` + `Decimal`, enum 성격 값은 `varchar`(SQLAlchemy `Enum`이면 `native_enum=False`). 문자열은 `docs/db/`의 길이대로 `String(n)`을 쓴다 (길이 없는 `String`은 MySQL에서 DDL이 실패하고 SmokeTest 비교도 어긋난다).
 - 관계는 `lazy="raise"`를 기본으로 한다("성능").
 - 상태 전이는 모델 메서드나 service 함수 한 곳에서만 한다. 다른 곳에서 상태 필드를 직접 바꾸지 않는다.
 - 낙관적 락이 필요한 모델은 `version_id_col`을 둔다.
@@ -160,10 +160,10 @@ class CursorPageResponse(CamelModel, Generic[T]): content, next_cursor (None이�
 - 도구: Alembic. 위치 `backend/migrations/versions/`.
 - 파일 이름 `{NNNN}_{description}.py`(description은 영문 snake_case). `{NNNN}`은 작성 직전 폴더의 가장 큰 번호 + 1이고, `revision`도 같은 4자리 번호로 지정해 순서를 읽기 쉽게 한다. `down_revision`은 직전 리비전.
 - `op.execute()`로 SQL을 직접 쓰거나 `op.create_table`을 쓴다. autogenerate 결과는 참고만 하고 그대로 커밋하지 않는다(손으로 검토).
-- DDL: `{{DB}}` 'DDL 규칙'을 따른다. 트랜잭션 밖에서 돌아야 하는 DDL(`{{DB}}` '동시성·잠금')은 `op.get_context().autocommit_block()` 안에 쓴다.
+- DDL: `{{DB}}` 'DDL 규칙'을 따른다. DB별 트랜잭션·잠금 주의는 'DB 연결'의 마이그레이션 주의 열을 본다.
 - 롤백: 리비전마다 `downgrade()`를 구현하고 `docs/db/{feature}.md`에도 요약한다. `uv run alembic downgrade -1`로 확인한다.
 - 세션 테이블(서버 세션일 때)은 첫 리비전이다("골격").
-- 실행 계획: 로컬 DB에서 `{{DB}}` '실행 계획'대로 본다. 데이터가 적어 의미 없으면 "정적 분석"으로 표시한다. 동적 조건 쿼리는 자주 쓰는 조합과 조건이 없는 조합을 각각 본다.
+- 실행 계획: 로컬 DB에서 `{{DB}}` '실행 계획'대로 본다. 데이터가 적어 의미 없으면 "정적 분석"으로 표시한다.
 - 적용 확인: `uv run pytest tests/test_smoke.py` (새 DB에 전체 마이그레이션).
 
 ## 트랜잭션·동시성
@@ -175,9 +175,10 @@ class CursorPageResponse(CamelModel, Generic[T]): content, next_cursor (None이�
   - 증감·차감: 원자적 UPDATE `update(Model).where(...).values(cnt=Model.cnt + 1)`. 그 뒤 같은 세션의 객체는 `refresh` 또는 재조회한다(이전에 읽은 값은 낡았다). 함수 주석과 리포트에 적는다
   - 비관적 락: `select(...).with_for_update()`. 여러 행·도메인을 함께 잠그면 잠금 순서를 일정하게 한다
   - 낙관적 락: `version_id_col` (`StaleDataError` → 409)
+  - 데드락·직렬화 실패: 트랜잭션 전체를 다시 실행한다. `common/`의 재시도 데코레이터 하나가 `async with session.begin():` 바깥(서비스·유스케이스 함수)을 감싸 최대 3회 재시도하고, 그래도 실패하면 409 `CONFLICT`. 재시도 대상 오류는 'DB 연결'의 잠금·재시도 열. 트랜잭션 안에서 재시도하지 않는다
   - 되돌릴 수 없는 외부 호출: `Idempotency-Key`. `common/`에 한 번 만들어 재사용하고(키 저장 테이블은 dba 설계), 키 선점·조회는 업무 트랜잭션과 분리된 별도 트랜잭션으로 한다
 - 금지: 읽고-계산하고-쓰기, check-then-act, 애플리케이션 메모리 락(`asyncio.Lock`, `threading.Lock`)으로 공유 DB 상태 지키기(프로세스가 여러 개면 무용).
-- 백그라운드 워커가 여러 개 뜨면 안 되는 작업은 DB advisory lock(`{{DB}}` '동시성·잠금')으로 하나만 돌게 한다. 기본 격리 수준과 락 동작도 그 절을 본다.
+- 백그라운드 워커가 여러 개 뜨면 안 되는 작업은 DB advisory lock(`{{DB}}` '동시성·잠금', 연결·트랜잭션 범위는 'DB 연결'의 잠금·재시도 열)으로 하나만 돌게 한다. 기본 격리 수준과 락 동작도 그 절을 본다.
 - 외부 연동: 클라이언트는 타임아웃을 명시하고, 재시도는 멱등한 요청에만 지수 백오프로 한다. 되돌릴 수 없는 요청(결제, 주문 생성 등)은 결과를 모르면 다시 보내지 말고 조회로 확정한다.
 - 리포트에 `경합 지점 | 깨지는 상황 | 대응 방식` 표를 적는다.
 
@@ -204,7 +205,7 @@ class CursorPageResponse(CamelModel, Generic[T]): content, next_cursor (None이�
 - 의존성 취약점: `uv tree`로 버전을 뽑아 취약점 DB를 확인한다. `pip-audit` 같은 도구가 없으면 도입을 "결정 필요"로 올린다.
 
 ## 테스트
-- 도구: pytest + pytest-asyncio(`asyncio_mode = "auto"`), httpx `AsyncClient` + `ASGITransport`로 API 호출, 커버리지 pytest-cov. 위치 `backend/tests/`(`conftest.py`, 픽스처). 의존성은 `uv add --group test ...`.
+- 도구: pytest + pytest-asyncio(`asyncio_mode = "auto"`, `asyncio_default_fixture_loop_scope = "session"`, `asyncio_default_test_loop_scope = "session"`: 세션 범위 컨테이너·엔진 픽스처와 테스트가 같은 이벤트 루프를 써야 "attached to a different loop" 오류가 나지 않는다), httpx `AsyncClient` + `ASGITransport`로 API 호출, 커버리지 pytest-cov. 위치 `backend/tests/`(`conftest.py`, 픽스처). 의존성은 `uv add --group test ...`.
 - DB: testcontainers('DB 연결'의 모듈, 이미지는 `{{DB}}` '로컬·테스트 환경'과 같게) 세션 범위 컨테이너 하나에 Alembic 전체 마이그레이션을 적용한다. 내장·SQLite DB를 쓰지 않는다. 테스트마다 트랜잭션 롤백 또는 테이블 정리로 격리한다.
 - 통합 테스트(실제 앱 + 실제 DB)가 기본이다. 의존성 교체는 `app.dependency_overrides`, 외부 HTTP는 respx, 외부 어댑터는 가짜 구현으로 바꾼다. 테스트에서 실제 외부 서비스를 부르지 않는다(필요하면 `@pytest.mark.external`로 표시하고 기본 실행에서 뺀다).
 - 계층별: 도메인 규칙·경계값·예외는 service·순수 로직 단위 테스트, API는 요청 검증·응답 형식·명세의 에러 코드와 HTTP 상태, 응답 시각이 `Z`로 끝나는지. repository의 동적 조건은 조건 없음·하나씩·모두 있을 때를 나눠 검증한다.
@@ -229,6 +230,7 @@ class CursorPageResponse(CamelModel, Generic[T]): content, next_cursor (None이�
   - 트랜잭션 경계가 service·유스케이스가 아닌 곳(라우터·repository의 commit), 트랜잭션 안 외부 호출
   - async 함수 안 블로킹 호출
   - 멱등성 키 선점·조회가 업무 트랜잭션과 분리되지 않음
+  - 데드락·직렬화 실패('DB 연결'의 재시도 대상)를 재시도하지 않거나 트랜잭션 안에서 재시도함
   - 예외를 삼킴, 명세에 없는 에러 코드·HTTP 상태
   - 조회가 `docs/db/`의 인덱스를 타지 않음, 모델과 마이그레이션 불일치
   - `os.environ` 직접 읽기, `print`

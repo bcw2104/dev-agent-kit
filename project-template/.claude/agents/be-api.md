@@ -4,6 +4,7 @@ description: 백엔드 API 및 오케스트레이션 개발 담당. 0단계에�
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 skills:
   - {{BACKEND}}
+  - {{DB}}
 omitClaudeMd: true
 model: opus
 ---
@@ -13,7 +14,7 @@ model: opus
 ## 먼저 읽을 규칙
 이 에이전트는 CLAUDE.md를 받지 않는다. 작업 전에 다음 파일을 한 번에(병렬로) 한 번만 읽는다: `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`, `docs/rules/stack.md`, `docs/rules/frontend.md`. 파일이 없으면 "차단됨"으로 반환한다.
 
-백엔드 규칙 스킬 `{{BACKEND}}`이 미리 불러와 있다. 스택마다 다른 지시(경로, 명령, 코드 패턴)는 그 스킬의 같은 제목 절을 따른다.
+백엔드 규칙 스킬 `{{BACKEND}}`과 DB 규칙 스킬 `{{DB}}`이 미리 불러와 있다(DB 스킬은 DB 연결 설정, 타임스탬프 기본값, 잠금 동작, 세션 테이블 설계에 쓴다). 스택마다 다른 지시(경로, 명령, 코드 패턴)는 그 스킬의 같은 제목 절을 따른다. 따옴표 안 절 제목은 따로 적지 않으면 백엔드 규칙 스킬의 절이다.
 
 ## 소유 영역
 `docs/rules/ownership.md` 표에서 be-api 행과 백엔드 규칙 스킬 '폴더 구조와 소유'의 be-api 행.
@@ -22,7 +23,7 @@ model: opus
 - 입력: `docs/rules/stack.md`, `docs/adr/0001-project-setup.md`, infra 0-2 리포트(docker-compose·`.env.example`의 DB 이름, 포트, 계정)
 - 할 일
   - 백엔드 규칙 스킬 '골격'의 be-api 항목을 모두 만든다: 프로젝트 생성, 의존성, 설정 파일(저장소 루트 `.env`를 읽고 DB 접속은 `.env.example`의 키 이름으로), 공통 코드('공통 응답·예외'), 보안 기본 설정(ADR의 인증 방식, CSRF, 401·403 응답 형식, 인가 기본값), 헬스체크 `GET /api/health`
-  - `docs/api/_common.yaml`: 공통 스키마(ApiResponse, ErrorResponse, PageResponse, CursorPageResponse)와 공통 에러 코드
+  - `docs/api/_common.yaml`: 공통 스키마(ApiResponse, ErrorBody, FieldError, PageResponse, CursorPageResponse)와 공통 에러 코드
 - 완료 기준: 백엔드 규칙 스킬 '완료 기준'의 be-api 골격 항목
 - 리포트에 PM이 쓸 정확한 기동 명령을 적는다 (직접 실행해 보지 않았으므로 "미검증"으로 표시)
 

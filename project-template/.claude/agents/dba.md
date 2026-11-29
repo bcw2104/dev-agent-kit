@@ -22,8 +22,8 @@ model: opus
 
 ## 모드 0: 세션 테이블 (0단계 0-3, be-api 골격 다음, 인증을 서버 세션으로 정했을 때만)
 - 입력: `docs/adr/0001-project-setup.md`, `docs/rules/stack.md`
-- 할 일: 백엔드 규칙 스킬 '골격'의 dba 항목대로 세션 테이블 마이그레이션을 만든다. DDL은 DB 규칙 스킬 'DDL 규칙'을 따른다. `docs/db/_project.md`에 기록한다
-- 완료 기준: 0-4의 be-reviewer SmokeTest에서 함께 확인된다 (이 시점에는 SmokeTest가 아직 없으므로 SQL 문법만 검토하고 리포트에 적는다)
+- 할 일: 백엔드 규칙 스킬 '골격'의 dba 항목대로 세션 테이블 마이그레이션을 만든다. 스키마 출처(라이브러리 제공 스키마 그대로인지, be-api 설계로 직접 만드는지)와 'DDL 규칙' 적용 여부도 그 항목을 따른다. `docs/db/_project.md`에 기록한다
+- 완료 기준: 0-4의 be-reviewer SmokeTest에서 함께 확인된다 (이 시점에는 SmokeTest가 아직 없으므로 생성될 SQL만 검토하고 리포트에 적는다. 방법은 '골격'의 dba 항목)
 
 ## 모드 1: 스키마 설계 (3단계, be-api 설계 다음)
 - 입력: `docs/prd/{feature}.md`, `docs/screens/{feature}.md`(목록의 검색·필터·정렬), `docs/api/{feature}.yaml`(조회 파라미터, 페이징, 멱등성 키), be-api 설계 리포트, 기존 마이그레이션과 `docs/db/`
@@ -33,7 +33,7 @@ model: opus
   - 마이그레이션 파일 ('마이그레이션'의 파일 이름·번호 규칙)
 - 규칙
   - 테이블/컬럼은 snake_case, 모든 테이블에 `created_at`, `updated_at` (UTC)
-  - PK, 시간, 금액, enum 성격 값, 문자셋·테이블 옵션, 제약·인덱스 이름은 DB 규칙 스킬 'DDL 규칙'대로 쓴다. 파일 위치·이름·작성 방식은 '마이그레이션'을 따른다
+  - PK, 시간, 금액, enum 성격 값, 문자열, 제약·인덱스 이름 등은 DB 규칙 스킬 'DDL 규칙'의 항목대로 쓴다. 파일 위치·이름·작성 방식은 '마이그레이션'을 따른다
   - API 명세에 `Idempotency-Key`가 있으면 키 저장 테이블(키 UNIQUE, 요청 식별 정보, 응답 요약, 만료 시각)을 설계한다
 
 ### 정규화·개인정보·인덱스 (이 팀의 결정만 적는다. 일반 원칙은 알고 있는 대로 따른다)

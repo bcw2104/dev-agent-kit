@@ -10,9 +10,9 @@ description: Vue 3(Composition API) + TypeScript + Vite, TanStack Query(Vue), Pi
 ## 기본 결정값
 | 항목 | 기본값 |
 |---|---|
-| 프론트 | Vue 3, TypeScript(`strict`, `vue-tsc`), Vite, Vue Router, TanStack Query(`@tanstack/vue-query`), Pinia, VeeValidate + Zod |
+| 프론트 | Vue 3, TypeScript(`strict`, `vue-tsc`), Vite, Vue Router, TanStack Query(`@tanstack/vue-query`), Pinia, VeeValidate + Zod(`@vee-validate/zod`) |
 | 스타일 | CSS Modules(`<style module>`) + CSS 변수 디자인 토큰 (Tailwind를 쓰면 fe-feature가 0단계에서 설치) |
-| 테스트 | Vitest, Vue Testing Library(`@testing-library/vue`), `@testing-library/user-event`, MSW, jsdom |
+| 테스트 | Vitest, Vue Testing Library(`@testing-library/vue`), `@testing-library/user-event`, `@testing-library/jest-dom`, MSW, jsdom |
 
 버전은 0단계에서 최신 안정판으로 정해 `docs/rules/stack.md`에 적는다.
 
@@ -23,13 +23,14 @@ cd frontend && npm run dev:mock   # MSW mock (VITE_API_MOCKING=true vite)
 cd frontend && npm run build      # vue-tsc 타입 검사 + 빌드
 cd frontend && npm run lint
 cd frontend && npm run test       # vitest
+cd frontend && npm run preview    # 프로덕션 빌드 미리보기 (build 뒤)
 ```
 
 ## 골격
 - fe-feature (0-3): `npm create vite@latest frontend -- --template vue-ts`, ESLint(`eslint-plugin-vue`), `src/main.ts` 진입점
   - `app/`: `app.use(VueQueryPlugin)`, Vue Router(`createRouter` + `createWebHistory`), Pinia, 레이아웃 배치 자리
   - 공통 훅(composable) 폴더는 `shared/composables/`. `frontend-common`의 `shared/hooks/`를 이 이름으로 읽는다
-- fe-reviewer (0-4): `src/test/setup.ts`에 `@testing-library/jest-dom/vitest`와 `cleanup`, `src/test/render.ts`는 "테스트"의 렌더 헬퍼
+- fe-reviewer (0-4): `vitest.config.ts`는 `mergeConfig(viteConfig, defineConfig({ test: { ... } }))`로 `vite.config.ts`의 Vue 플러그인(`@vitejs/plugin-vue`)·alias를 이어받는다 (빠지면 `.vue` 파일을 읽지 못한다). `src/test/setup.ts`에 `@testing-library/jest-dom/vitest`와 `cleanup`, `src/test/render.ts`는 "테스트"의 렌더 헬퍼
 
 ## 컴포넌트
 - `<script setup lang="ts">` + Composition API만 쓴다. 파일은 `PascalCase.vue`, composable은 `useCamelCase.ts`.
@@ -60,7 +61,7 @@ cd frontend && npm run test       # vitest
   };
   ```
 - mutation 성공 시 관련 key를 `queryClient.invalidateQueries`로 무효화한다 (`useQueryClient()`).
-- 로그인 상태는 `useMe()`(`GET /api/auth/me`) 쿼리다. 로그인·로그아웃 성공 뒤 `queryClient.refetchQueries({ queryKey: meKey })`로 다시 불러온다. 사용자 정보를 Pinia에 복사하지 않는다.
+- 로그인 상태는 `useMe()`(`GET /api/auth/me`) 쿼리다. 로그인·로그아웃 성공 뒤 `queryClient.refetchQueries({ queryKey: meKey })`로 다시 불러온다. 로그아웃 뒤에는 그 전에 `queryClient.clear()`로 이전 사용자의 캐시를 모두 비운다 (다음 사용자에게 보이지 않게). 사용자 정보를 Pinia에 복사하지 않는다.
 - 검색 쿼리의 취소는 `queryFn: ({ signal }) => http.get(url, { signal })`.
 
 ## 중복 요청 방지
@@ -92,4 +93,9 @@ export function useSubmitLock() {
 ## 리뷰 점검
 - Blocker: `v-html`에 사용자 입력, `:href`·`:src`에 검증 없는 사용자 URL(`javascript:`), 데이터를 바꾸는 요청을 `isPending`·`disabled`만으로 막음
 - Major: `v-for`의 `:key="index"`, 서버 데이터를 Pinia에 복사, 컴포넌트에서 `onMounted` + axios/fetch로 직접 조회, Options API 사용
-- Minor: `computed`로 둘 값을 `watch`로 동기화
+- Minor: `computed`로 둘 값을 `watch`로 동기화, 측정 없이 넣은 `deep` watch, `computed` 안의 부수 효과(상태 변경·API 호출)
+
+## 배포
+- `frontend/Dockerfile`(infra): `npm ci && npm run build`로 만든 `dist/`를 정적 파일로 서빙한다 (Node 서버를 띄우지 않는다). 없는 경로는 `index.html`로 돌려 클라이언트 라우팅이 동작하게 한다
+- 프로덕션 빌드에는 mock용 환경변수(`VITE_API_MOCKING` 등)를 넣지 않는다. MSW가 켜지지 않아야 한다 (`frontend-common` 'API 클라이언트·인증·에러')
+- CI 명령: `cd frontend && npm ci && npm run lint && npm run build && npm run test`

@@ -23,6 +23,9 @@ for be in $(echo "$LIST" | awk -F'\t' '$1=="backend"{print $2}'); do
     grep -q "^  - backend-$be$" "$P/.claude/agents/be-api.md" || fail "$be/$db/$fe: be-api skills에 backend-$be 없음"
     grep -q "^  - frontend-$fe$" "$P/.claude/agents/fe-feature.md" || fail "$be/$db/$fe: fe-feature skills에 frontend-$fe 없음"
     [ "$(ls "$P/.claude/agents" | wc -l | tr -d ' ')" = "$(ls "$ROOT/project-template/.claude/agents" | wc -l | tr -d ' ')" ] || fail "$be/$db/$fe: 에이전트 수가 다름"
+    other="$(grep -h '^| `db-' "$P/.claude/skills/backend-$be/SKILL.md" | grep -v "^| \`db-$db\` |" || true)"
+    [ -z "$other" ] || fail "$be/$db/$fe: 고르지 않은 DB 행이 남음: $other"
+    grep -q "^| \`db-$db\` |" "$P/.claude/skills/backend-$be/SKILL.md" || fail "$be/$db/$fe: 고른 DB 행이 없음"
     grep -q "^  - db-$db$" "$P/.claude/agents/dba.md" || fail "$be/$db/$fe: dba skills에 db-$db 없음"
     echo "ok - $be + $db + $fe"
   done

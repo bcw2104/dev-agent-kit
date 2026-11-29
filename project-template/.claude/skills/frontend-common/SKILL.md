@@ -63,7 +63,7 @@ frontend/
 ## API 클라이언트·인증·에러
 
 - axios 인스턴스는 `shared/api/http.ts` 하나만 만든다.
-  - `baseURL: '/api'` (같은 출처. 개발은 Vite proxy가 백엔드로 넘긴다)
+  - `baseURL: '/api'` (같은 출처. 개발은 Vite proxy가 백엔드로 넘긴다: `vite.config.ts`에 `server: { proxy: { '/api': 'http://localhost:{백엔드 포트}' } }`, 포트는 infra 0-2 리포트 값)
   - 쿠키 인증: `withCredentials: true`. 토큰을 JS에서 읽거나 저장하지 않는다 (localStorage·sessionStorage 금지)
   - CSRF: 상태를 바꾸는 요청에 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보낸다 (axios 기본 `xsrfCookieName`/`xsrfHeaderName`과 같고, 같은 출처라 자동으로 붙는다)
   - CSRF 실패 재시도: 403 + `CSRF_INVALID`를 받으면 `GET /api/auth/me`로 토큰을 다시 받고 1회만 재시도한다 (재시도 표시 플래그로 무한 반복을 막는다)

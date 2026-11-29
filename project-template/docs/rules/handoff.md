@@ -11,7 +11,7 @@
 - 0단계와 기능에 속하지 않는 공통 작업은 `_project`, 소 규모 수정은 `fix-{짧은-설명}`을 쓴다.
 
 ## 명세 문서가 쌓이는 방식
-- 공통 스키마(`ApiResponse`, `ErrorResponse`, `PageResponse`, `CursorPageResponse`, 공통 에러 코드)는 `docs/api/_common.yaml`에 한 번만 정의하고 다른 명세는 `$ref`로 쓴다 (0단계에 be-api가 만든다).
+- 공통 스키마(`ApiResponse`, `ErrorBody`, `FieldError`, `PageResponse`, `CursorPageResponse`, 공통 에러 코드)는 `docs/api/_common.yaml`에 한 번만 정의하고 다른 명세는 `$ref`로 쓴다 (0단계에 be-api가 만든다).
 - API 명세(`docs/api/`)와 DB 문서(`docs/db/`)는 기능별 파일로 만든다. **기존 엔드포인트·스키마·테이블을 바꿀 때는 그것을 처음 정의한 파일을 고치고**, 새 파일에 다시 정의하지 않는다. 새 기능 명세는 기존 스키마를 `$ref`로 재사용한다.
 - 다른 기능의 파일을 고쳤으면 리포트에 "변경된 기존 계약" 목록을 적어 PM이 영향받는 담당(fe-feature, qa 등)에게 알리게 한다.
 

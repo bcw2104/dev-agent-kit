@@ -22,9 +22,9 @@ BACKEND=""; DB=""; FRONTEND=""; TARGET=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --list) list_stacks; exit 0 ;;
-    --backend) BACKEND="${2:-}"; shift 2 ;;
-    --db) DB="${2:-}"; shift 2 ;;
-    --frontend) FRONTEND="${2:-}"; shift 2 ;;
+    --backend) BACKEND="${2:-}"; shift; [ $# -gt 0 ] && shift ;;
+    --db) DB="${2:-}"; shift; [ $# -gt 0 ] && shift ;;
+    --frontend) FRONTEND="${2:-}"; shift; [ $# -gt 0 ] && shift ;;
     -*) echo "알 수 없는 옵션: $1"; exit 1 ;;
     *) TARGET="$1"; shift ;;
   esac
@@ -38,9 +38,10 @@ fi
 mkdir -p "$TARGET"
 TARGET="$(cd "$TARGET" && pwd)"
 
-render() {  # $1 = 템플릿 파일, $2 = 대상 파일. 스택 자리표시자를 바꿔 복사한다
+render() {  # $1 = 템플릿 파일, $2 = 대상 파일. 고르지 않은 DB의 표 행("| `db-…` |")을 빼고 스택 자리표시자를 바꿔 복사한다
   mkdir -p "$(dirname "$2")"
-  sed -e "s/{{BACKEND}}/$BACKEND/g" -e "s/{{DB}}/$DB/g" -e "s/{{FRONTEND}}/$FRONTEND/g" "$1" > "$2"
+  awk -v keep="| \`$DB\` |" 'index($0, "| `db-") != 1 || index($0, keep) == 1' "$1" \
+    | sed -e "s/{{BACKEND}}/$BACKEND/g" -e "s/{{DB}}/$DB/g" -e "s/{{FRONTEND}}/$FRONTEND/g" > "$2"
 }
 copy() {  # $1 = 템플릿 기준 상대 경로. 없을 때만 복사한다
   if [ -e "$TARGET/$1" ]; then echo "! $1이 이미 있어 그대로 두었다"; return; fi

@@ -38,9 +38,9 @@ DDL, 인덱스, 실행 계획, 잠금처럼 DB 엔진마다 다른 규칙이다.
 - 기본 격리 수준은 READ COMMITTED이고 MVCC라 읽기와 쓰기가 서로 막지 않는다. 문장마다 새 스냅샷을 읽으므로 읽은 값으로 쓰기 판단을 하면 백엔드 규칙 스킬 '트랜잭션·동시성'의 방식 중 하나가 필요하다
 - `SELECT ... FOR UPDATE`는 읽은 행만 잠근다(간격 잠금 없음). 그래서 "없으면 만든다"는 잠금으로 막을 수 없고 유니크 제약으로 막는다. 같은 키를 동시에 INSERT하면 뒤 트랜잭션이 기다렸다가 유니크 위반이 난다
 - 데드락(`40P01`)·직렬화 실패(`40001`, SERIALIZABLE을 쓸 때)는 트랜잭션 전체 재시도 대상이다
-- 잠금 대기 시간은 `lock_timeout`(기본 0 = 무한)으로 정한다. 마이그레이션 DDL 앞에는 `SET lock_timeout`을 둔다
+- 잠금 대기 시간은 `lock_timeout`(기본 0 = 무한)으로 정한다. 초과하면 `55P03`(lock_not_available). 마이그레이션 DDL 앞에는 `SET lock_timeout`을 둔다
 - 이름 잠금(advisory lock)은 트랜잭션 범위 `pg_try_advisory_xact_lock(key)`를 기본으로 한다 (커밋·롤백 때 자동 해제)
-- 대용량 테이블 변경: 대부분의 `ALTER TABLE`은 테이블 전체를 막는 잠금(ACCESS EXCLUSIVE)을 잡는다. 기본값 있는 컬럼 추가는 빠르지만 타입 변경은 테이블을 다시 쓴다. 인덱스는 `CREATE INDEX CONCURRENTLY`(트랜잭션 밖에서 실행해야 하므로 마이그레이션 도구의 비트랜잭션 설정 필요), NOT NULL·FK는 `NOT VALID` 추가 후 `VALIDATE`로 나눈다. 예상 잠금 시간을 적는다
+- 대용량 테이블 변경: 대부분의 `ALTER TABLE`은 테이블 전체를 막는 잠금(ACCESS EXCLUSIVE)을 잡는다. 기본값 있는 컬럼 추가는 빠르지만 타입 변경은 테이블을 다시 쓴다. 인덱스는 `CREATE INDEX CONCURRENTLY`(트랜잭션 밖에서 실행해야 하므로 마이그레이션 도구의 비트랜잭션 설정 필요), FK·CHECK는 `NOT VALID`로 추가한 뒤 `VALIDATE CONSTRAINT`로 나눈다. NOT NULL에는 `NOT VALID`가 없으므로 `ADD CONSTRAINT {이름} CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE CONSTRAINT {이름}` → `ALTER COLUMN col SET NOT NULL`(검증된 CHECK가 있으면 전체 스캔 없이 끝난다) → CHECK 삭제 순서로 한다. 예상 잠금 시간을 적는다
 
 ## 로컬·테스트 환경
 - docker-compose 서비스 (infra)
@@ -48,4 +48,4 @@ DDL, 인덱스, 실행 계획, 잠금처럼 DB 엔진마다 다른 규칙이다.
   - 환경변수 `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`는 `.env`에서 읽는다
   - `POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"`, `TZ: UTC`, `PGTZ: UTC`
   - 헬스체크: `pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}` (healthy가 된 뒤 백엔드를 띄운다)
-- 테스트 컨테이너는 docker-compose와 같은 이미지 태그를 쓴다 (모듈 이름은 백엔드 규칙 스킬 'DB 연결')
+- 테스트 컨테이너는 docker-compose와 같은 이미지 태그와 같은 환경변수(`POSTGRES_INITDB_ARGS`, `TZ`, `PGTZ`)를 쓴다 (모듈 이름은 백엔드 규칙 스킬 'DB 연결')

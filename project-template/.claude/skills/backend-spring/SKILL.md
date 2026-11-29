@@ -40,12 +40,12 @@ DB 엔진·버전·문자셋·DB 시간 타입은 `{{DB}}` '기본 결정값'을
 
 ## DB 연결
 
-`{{DB}}`에 해당하는 행만 쓴다. 표에 없는 DB와는 조합하지 않는다.
+아래 표에는 이 프로젝트가 고른 DB 행만 남는다 (프로젝트를 만들 때 다른 DB 행은 지운다). 표에 없는 DB와는 조합하지 않는다.
 
 | DB | 드라이버·Flyway 모듈 | 연결 설정 | 시간 타입 매핑 | Testcontainers 모듈 | 세션 테이블 스키마 | 주의 |
 |---|---|---|---|---|---|---|
-| `db-mysql` | `com.mysql:mysql-connector-j` (runtime), `org.flywaydb:flyway-mysql` | `jdbc:mysql://{host}:3306/{db}?connectionTimeZone=UTC`. 방언은 Hibernate 자동 감지(`hibernate.dialect`를 적지 않는다) | 엔티티 `LocalDateTime`(UTC) ↔ `DATETIME(6)`. `hibernate.jdbc.time_zone: UTC`. 응답은 `OffsetDateTime` | `org.testcontainers:testcontainers-mysql` (`MySQLContainer`, 패키지는 BOM 기준으로 확인) | Spring Session JDBC의 `schema-mysql.sql`에 `{{DB}}` 'DDL 규칙'의 테이블 옵션을 붙인다 | JPA `jakarta.persistence.lock.timeout` 힌트가 반영되지 않는다(NOWAIT만 가능) |
-| `db-postgresql` | `org.postgresql:postgresql` (runtime), `org.flywaydb:flyway-database-postgresql` | `jdbc:postgresql://{host}:5432/{db}`. 방언은 Hibernate 자동 감지. JVM이 UTC면 드라이버가 세션 `TimeZone`을 UTC로 맞춘다 | 엔티티 `LocalDateTime`(UTC) ↔ `timestamptz`. `hibernate.jdbc.time_zone: UTC`로 UTC 값이 저장된다. `ddl-auto: validate`가 컬럼 타입을 받아들이는지 0단계 SmokeTest로 확인하고, 안 되면 매핑 방법을 "결정 필요"로 올린다. 응답은 `OffsetDateTime` | `org.testcontainers:testcontainers-postgresql` (`PostgreSQLContainer`, 패키지는 BOM 기준으로 확인) | Spring Session JDBC의 `schema-postgresql.sql` 그대로 | `lock.timeout` 힌트 반영은 테스트로 확인하기 전에는 믿지 않는다. 대량 DDL 마이그레이션은 Flyway 스크립트 설정(`executeInTransaction=false`)이 필요할 수 있다 |
+| `db-mysql` | `com.mysql:mysql-connector-j` (runtime), `org.flywaydb:flyway-mysql` | `jdbc:mysql://{host}:3306/{db}?connectionTimeZone=UTC`. 방언은 Hibernate 자동 감지(`hibernate.dialect`를 적지 않는다) | 엔티티 `LocalDateTime`(UTC) ↔ `DATETIME(6)`. `hibernate.jdbc.time_zone: UTC`. 응답은 `OffsetDateTime` | `org.testcontainers:testcontainers-mysql` (`MySQLContainer`, 패키지는 BOM 기준으로 확인) | `spring-session-jdbc` jar의 `org/springframework/session/jdbc/schema-mysql.sql`을 그대로 쓴다. 테이블 `SPRING_SESSION`, `SPRING_SESSION_ATTRIBUTES`. 라이브러리 스키마라 `db-mysql` 'DDL 규칙'을 적용하지 않는다(`CHAR(36)` `PRIMARY_ID`, 시각은 epoch 밀리초 `BIGINT`) | JPA `jakarta.persistence.lock.timeout` 힌트가 반영되지 않는다(NOWAIT만 가능) |
+| `db-postgresql` | `org.postgresql:postgresql` (runtime), `org.flywaydb:flyway-database-postgresql` | `jdbc:postgresql://{host}:5432/{db}`. 방언은 Hibernate 자동 감지. JVM이 UTC면 드라이버가 세션 `TimeZone`을 UTC로 맞춘다 | 엔티티 `LocalDateTime`(UTC) ↔ `timestamptz`. `hibernate.jdbc.time_zone: UTC`로 UTC 값이 저장된다. `ddl-auto: validate`가 컬럼 타입을 받아들이는지 0단계 SmokeTest로 확인하고, 안 되면 매핑 방법을 "결정 필요"로 올린다. 응답은 `OffsetDateTime` | `org.testcontainers:testcontainers-postgresql` (`PostgreSQLContainer`, 패키지는 BOM 기준으로 확인) | `spring-session-jdbc` jar의 `org/springframework/session/jdbc/schema-postgresql.sql`을 그대로 쓴다. 테이블 `spring_session`, `spring_session_attributes`. 라이브러리 스키마라 `db-postgresql` 'DDL 규칙'을 적용하지 않는다(`CHAR(36)` `PRIMARY_ID`, 시각은 epoch 밀리초 `BIGINT`) | `lock.timeout` 힌트 반영은 테스트로 확인하기 전에는 믿지 않는다. 잠금 대기 시간은 연결마다 `spring.datasource.hikari.connection-init-sql: SET lock_timeout = '3s'`로 정한다(be-api, 값은 ADR). Flyway: `CREATE INDEX CONCURRENTLY`는 그 문장 하나만 있는 마이그레이션 파일로 만든다(Flyway가 자동으로 트랜잭션 밖에서 실행하고, 다른 문장과 섞으면 실패한다). 트랜잭션 안에서 도는 마이그레이션의 DDL 앞에는 `SET LOCAL lock_timeout = '3s';` |
 
 ## 폴더 구조와 소유
 
@@ -60,7 +60,7 @@ backend/src/main/java/com/{company}/{app}
 │   ├── exception/              # ErrorCode(인터페이스), CommonErrorCode, BusinessException, GlobalExceptionHandler
 │   ├── idempotency/            # Idempotency-Key 공통 처리 (필요해지면 만든다. 엔티티·저장소 포함)
 │   ├── security/               # SecurityConfig, EntryPoint·AccessDeniedHandler, UserDetailsService 어댑터
-│   └── response/               # ApiResponse, ErrorResponse, PageResponse, CursorPageResponse
+│   └── response/               # ApiResponse, ErrorBody, FieldError, PageResponse, CursorPageResponse
 └── domain/
     └── {domain}/               # 예: member, post, order (기능 이름이 아니라 도메인 이름)
         ├── controller/
@@ -110,11 +110,11 @@ backend/src/main/resources
   - Flyway 기본 위치(`classpath:db/migration`), 서블릿 context-path 없음 ('검증·보안·로깅' CSRF)
   - 서버 세션 방식이면 `spring.session.jdbc.initialize-schema: never` (테이블은 dba 마이그레이션)
 - `global/`: '공통 응답·예외'의 타입 전부(`CommonErrorCode`에 `UNAUTHORIZED`, `FORBIDDEN`, `CSRF_INVALID`, `CONFLICT` 등), `BaseTimeEntity`, `@EnableJpaAuditing` + UTC 기준 `DateTimeProvider`, `QuerydslConfig`(`JPAQueryFactory` 빈)
-- 보안 ('검증·보안·로깅'): ADR의 인증 방식, `PasswordEncoder` 빈, `csrf(csrf -> csrf.spa())`, `ApiResponse` 형식으로 응답하는 `AuthenticationEntryPoint`(401)·`AccessDeniedHandler`(403, CSRF 실패는 `CSRF_INVALID`), 인가 기본값(인증 필요, `/api/health`·`/api/auth/**` 중 공개할 것만 `permitAll`). 같은 출처 구성이라 CORS는 열지 않는다
+- 보안 ('검증·보안·로깅'): ADR의 인증 방식, `PasswordEncoder` 빈, `csrf(csrf -> csrf.spa())`, `ApiResponse` 형식으로 응답하는 `AuthenticationEntryPoint`(401)·`AccessDeniedHandler`(403, CSRF 실패는 `CSRF_INVALID`), 인가 기본값(인증 필요, `permitAll`은 `/api/health`, `/api/auth/me`, 로그인·가입만). `/api/auth/me`는 0-3부터 `permitAll`로 둔다: auth 기능 전에는 핸들러가 없어 404가 나고, 프론트는 이 401·404를 비로그인으로 처리한다. 같은 출처 구성이라 CORS는 열지 않는다
 - 헬스체크: `GET /api/health` (`permitAll`, `ApiResponse.ok`). actuator 경로를 쓰지 않는다
 
 ### dba (0-3, 서버 세션일 때만)
-- 'DB 연결'의 세션 테이블 스키마(`SPRING_SESSION`, `SPRING_SESSION_ATTRIBUTES`)를 `V1__create_spring_session.sql`로 만든다. DDL은 `{{DB}}` 'DDL 규칙'을 따른다
+- 'DB 연결'의 세션 테이블 스키마(라이브러리 SQL)를 그대로 `V1__create_spring_session.sql`로 옮긴다. 라이브러리 스키마라 'DDL 규칙'을 적용하지 않는다
 
 ### be-reviewer (0-4)
 - 테스트 의존성: be-api가 Initializr로 만든 의존성에서 빠진 테스트 스타터만 추가하고 실제 이름을 리포트에 적는다
@@ -139,14 +139,14 @@ backend/src/main/resources
 ## 공통 응답·예외
 
 ```java
-public record ApiResponse<T>(boolean success, T data, ErrorResponse error) {
+public record ApiResponse<T>(boolean success, T data, ErrorBody error) {
     public static <T> ApiResponse<T> ok(T data) { return new ApiResponse<>(true, data, null); }
     public static ApiResponse<Void> fail(ErrorCode code) { return fail(code, List.of()); }
     public static ApiResponse<Void> fail(ErrorCode code, List<FieldError> fieldErrors) {
-        return new ApiResponse<>(false, null, ErrorResponse.of(code, fieldErrors));
+        return new ApiResponse<>(false, null, ErrorBody.of(code, fieldErrors));
     }
 }
-public record ErrorResponse(String code, String message, List<FieldError> fieldErrors) { ... }
+public record ErrorBody(String code, String message, List<FieldError> fieldErrors) { ... }
 public record FieldError(String field, String reason) {}
 // PageResponse<T>(content, page, size, totalElements, totalPages), CursorPageResponse<T>(content, nextCursor) — '성능'
 
@@ -164,6 +164,7 @@ public enum OrderErrorCode implements ErrorCode { ORDER_001, ... }              
   - `ConstraintViolationException` → 400 + `fieldErrors`
   - `AuthenticationException` → 401, `AccessDeniedException` → 403 (컨트롤러 안의 로그인 실패, `@PreAuthorize` 거부가 500이 되지 않게)
   - `OptimisticLockingFailureException` → 409 (`CommonErrorCode.CONFLICT`)
+  - `PessimisticLockingFailureException`(하위 `CannotAcquireLockException` 등. Spring이 잠금 대기 초과·데드락·직렬화 실패의 DB 오류 코드를 이 계열로 바꾼다. 코드는 `{{DB}}` '동시성·잠금') → 409 (`CommonErrorCode.CONFLICT`). 자동 재시도는 '트랜잭션·동시성'의 재시도 규칙(Application 계층, 트랜잭션 바깥)을 그대로 따른다
   - `DataIntegrityViolationException` → 409. 단, 업무상 의미가 있는 유니크 위반은 서비스에서 도메인 ErrorCode로 바꿔서 던진다 ('트랜잭션·동시성')
   - 그 외 `Exception` → 500. 내부 메시지와 스택트레이스를 응답에 넣지 않는다
 - **Spring Security 필터에서 나는 예외는 `@RestControllerAdvice`를 거치지 않는다.** 같은 형식으로 응답하도록 `AuthenticationEntryPoint`(401, `UNAUTHORIZED`)와 `AccessDeniedHandler`(403)를 등록한다. `AccessDeniedHandler`는 CSRF 실패(`CsrfException`)를 `CSRF_INVALID` 코드로 구분해 응답한다 (프론트가 토큰을 다시 받고 재시도하는 근거).
@@ -212,6 +213,7 @@ public enum OrderErrorCode implements ErrorCode { ORDER_001, ... }              
 - 시간 필드는 UTC 기준 `LocalDateTime`, DB 컬럼 타입은 'DB 연결'의 시간 타입 매핑. API로 내보낼 때는 `OffsetDateTime`(UTC)으로 바꾼다 ('공통 응답·예외').
 - UTC 고정: JVM 타임존은 `build.gradle` jvmArgs('골격')와 운영 Dockerfile('배포'), JDBC는 `hibernate.jdbc.time_zone: UTC`. IDE에서 실행해도 시간이 어긋나지 않도록 Auditing에는 UTC 기준 `DateTimeProvider`를 등록한다.
 - enum 컬럼은 `@Enumerated(EnumType.STRING)` + DB는 문자열 컬럼(`{{DB}}` 'DDL 규칙'). `validate`가 실패하면 컬럼 정의(길이)를 dba 문서와 대조한다.
+- PK는 `@Id @GeneratedValue(strategy = GenerationType.IDENTITY)` (DDL 규칙의 자동 증가·IDENTITY PK와 맞춘다). IDENTITY는 Hibernate의 JDBC 배치 INSERT를 끈다 (`hibernate.jdbc.batch_size`를 넣어도 INSERT는 한 건씩 나간다). 대량 INSERT 성능이 필요하면 방식을 "결정 필요"로 올린다.
 - 스키마는 dba가 Flyway 마이그레이션으로 관리한다. `ddl-auto`는 `validate`.
 
 ## 마이그레이션
@@ -220,7 +222,7 @@ public enum OrderErrorCode implements ErrorCode { ORDER_001, ... }              
 - **파일 이름**: `V{n}__{description}.sql`. `{n}`은 작성 직전 폴더의 가장 큰 번호 + 1, description은 영문 snake_case. 0단계 세션 테이블은 `V1__create_spring_session.sql`.
 - **DDL**: `{{DB}}` 'DDL 규칙'을 따른다 (enum 성격 값의 문자열 컬럼은 JPA `EnumType.STRING`과 맞춘다)
 - **롤백**: 마이그레이션마다 롤백 SQL을 `docs/db/{feature}.md`에 적는다.
-- **실행 계획**: 로컬 DB에서 `{{DB}}` '실행 계획'대로 본다. QueryDSL 동적 쿼리는 조건 조합마다 실행 계획이 달라지므로 자주 쓰는 조합과 조건이 없는 조합(전체 조회)을 각각 본다.
+- **실행 계획**: 로컬 DB에서 `{{DB}}` '실행 계획'대로 본다.
 - **적용 확인**: SmokeTest로 새 DB에 전체 마이그레이션이 적용되고 엔티티와 `validate`로 일치하는지 본다 ('명령어').
 
 ## 트랜잭션·동시성
@@ -243,7 +245,8 @@ public enum OrderErrorCode implements ErrorCode { ORDER_001, ... }              
   3. **조건부 상태 전이**: `UPDATE orders SET status = 'PAID' WHERE id = :id AND status = 'PENDING'`처럼 이전 상태를 조건에 넣고 영향 행 수로 성공 여부를 판단한다
   4. **낙관적 락** (`@Version`): 충돌이 드문 수정(게시글·프로필 편집). 충돌하면 409로 "다시 시도" 응답하는 것이 기본이다. 자동 재시도가 필요하면 **Application 계층에서 트랜잭션 바깥에서** 새 트랜잭션으로 최대 3회 재시도한다 (같은 트랜잭션 안의 재시도는 소용없다)
   5. **비관적 락** (`@Lock(PESSIMISTIC_WRITE)`, `SELECT ... FOR UPDATE`): 충돌이 잦고 복잡한 검증이 필요한 경우. 잠금 순서를 항상 같게(예: id 오름차순) 해서 데드락을 막고 트랜잭션은 짧게 유지한다
-     - 잠금 대기 시간은 `{{DB}}` '동시성·잠금'의 DB 설정으로 정한다. JPA `jakarta.persistence.lock.timeout` 힌트의 반영 여부는 'DB 연결'의 주의 열을 본다. 힌트만 넣고 설정했다고 보고하지 않는다
+     - 잠금 대기 초과·데드락은 409이고, 자동 재시도는 4번과 같은 규칙(Application 계층, 트랜잭션 바깥, 최대 3회)이다 ('공통 응답·예외')
+     - 잠금 대기 시간은 `{{DB}}` '동시성·잠금'의 DB 설정으로 정한다(연결 설정 방법은 'DB 연결'의 주의 열). JPA `jakarta.persistence.lock.timeout` 힌트의 반영 여부는 'DB 연결'의 주의 열을 본다. 힌트만 넣고 설정했다고 보고하지 않는다
   6. **멱등성 키**: 업무 키·유니크 제약으로 중복을 막을 수 없는 요청에만 쓴다. 결제, 외부 시스템 호출처럼 되돌릴 수 없는 부수 효과가 있는 요청이 대상이다. 가입·신청처럼 유니크 제약으로 막을 수 있는 생성 요청에는 쓰지 않는다. 같은 키의 두 번째 요청에는 첫 요청의 결과를 돌려준다 (API 명세에 정의). 공통 처리는 `global/idempotency/`에 한 번 만들어 재사용한다 (키 저장 테이블은 dba 설계)
      - **키 선점과 저장된 응답 조회는 업무 트랜잭션과 다른 트랜잭션**(업무 트랜잭션 시작 전, 또는 `REQUIRES_NEW`)에서 한다. 업무 트랜잭션 안에서 유니크 위반을 잡고 저장된 응답을 돌려주면, 그 트랜잭션이 이미 롤백 전용이라 커밋 때 `UnexpectedRollbackException`(500)이 난다
      - 흐름: ① 키 선점(처리 중, 만료 시각 기록, 별도 트랜잭션) → ② 업무 처리(업무 트랜잭션) → ③ 결과 저장(완료, 별도 트랜잭션). 같은 키가 처리 중이면 409, 완료면 저장된 응답을 돌려준다. 업무가 실패하면 키를 지워 재시도를 허용한다
@@ -295,6 +298,7 @@ public enum OrderErrorCode implements ErrorCode { ORDER_001, ... }              
 - Controller: `@WebMvcTest`로 요청 검증, 응답 형식, 에러 코드와 HTTP 상태.
 - **인가·CSRF**: "다른 사용자 데이터 접근 거부"와 CSRF는 Service를 mock하는 `@WebMvcTest`로는 의미가 없다. 실제 보안 설정이 적용되는 통합 테스트로 검증한다. 상태를 바꾸는 요청 하나 이상은 `with(csrf())` 없이 실제 흐름(GET으로 `XSRF-TOKEN` 쿠키 받기 → 헤더에 담아 POST)으로 검증한다.
 - 응답의 시각 필드가 `Z`(UTC 오프셋)로 끝나는지 검증한다.
+- 멱등성 키가 있는 API는 같은 키로 두 번 보내 한 번만 처리되고 같은 응답이 오는지 검증한다.
 - **동시성 테스트**: `ExecutorService` + `CountDownLatch`로 동시 요청 N개를 보내고 최종 값(재고 음수 없음, 중복 1건, 상태 전이 1회)을 검증한다.
   - 테스트 메서드·클래스에 `@Transactional`을 붙이지 않는다. 붙이면 픽스처가 커밋되지 않아 다른 스레드가 보지 못한다
   - 픽스처는 커밋하고, 테스트가 끝나면 직접 정리한다 (`@AfterEach`에서 삭제 또는 테이블 비우기)
@@ -323,7 +327,7 @@ public enum OrderErrorCode implements ErrorCode { ORDER_001, ... }              
 - `backend/Dockerfile`: 실행 옵션에 `-Duser.timezone=UTC`, `TZ=UTC`.
 - CI: `./gradlew build` (Testcontainers가 도는 Docker 러너).
 - 배포 전 Flyway 마이그레이션을 적용하고, `docs/db/{feature}.md`의 롤백 SQL을 확인한다.
-- 테스트·DB 정리 스크립트가 건드리면 안 되는 시스템 테이블: `flyway_schema_history`, `SPRING_SESSION`, `SPRING_SESSION_ATTRIBUTES`.
+- 테스트·DB 정리 스크립트가 건드리면 안 되는 시스템 테이블: `flyway_schema_history`, 세션 테이블 `SPRING_SESSION`·`SPRING_SESSION_ATTRIBUTES` (PostgreSQL은 소문자 `spring_session`·`spring_session_attributes`).
 
 ## 완료 기준
 

@@ -21,7 +21,8 @@ DDL, 인덱스, 실행 계획, 잠금처럼 DB 엔진마다 다른 규칙이다.
 - 금액은 `DECIMAL(p, s)`(정밀도 명시). `FLOAT`·`DOUBLE`에 금액을 담지 않는다
 - enum 성격의 값은 `VARCHAR`. MySQL `ENUM` 타입은 쓰지 않는다 (값 추가가 테이블 변경이 된다)
 - 검색·필터 대상이 아닌 반구조 데이터만 `JSON` 타입 + 근거. 조회 조건이 되는 값은 컬럼으로 뺀다
-- 테이블마다 `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE={확정된 collation}`을 명시한다. 세션 테이블처럼 라이브러리가 주는 스키마에도 붙인다
+- 테이블마다 `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE={확정된 collation}`을 명시한다
+- 라이브러리가 주는 스키마(예: 세션 테이블)는 그 스키마를 따른다. 이 절의 규칙을 덧붙이지 않는다
 - MariaDB 전환 가능성이 결정에 적혀 있으면 양쪽에서 동작하는 문법만 쓴다
 - 이름: 일반 인덱스 `idx_{테이블}_{컬럼...}`, 유니크 `uk_{테이블}_{컬럼...}`
 
@@ -47,5 +48,5 @@ DDL, 인덱스, 실행 계획, 잠금처럼 DB 엔진마다 다른 규칙이다.
   - `image: mysql:8.4`, 포트 `3306`, 볼륨 `/var/lib/mysql`
   - 환경변수 `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`는 `.env`에서 읽는다
   - `command: --character-set-server=utf8mb4 --collation-server={확정된 collation} --default-time-zone=+00:00`
-  - 헬스체크: `mysqladmin ping -h localhost` (healthy가 된 뒤 백엔드를 띄운다)
+  - 헬스체크: `mysqladmin ping -h 127.0.0.1`(TCP로 확인한다. `localhost`는 소켓이라 초기화 중 임시 서버에도 응답한다) + `start_period`(예: 30s). healthy가 된 뒤 백엔드를 띄운다
 - 테스트 컨테이너는 docker-compose와 같은 이미지 태그를 쓴다 (모듈 이름은 백엔드 규칙 스킬 'DB 연결')

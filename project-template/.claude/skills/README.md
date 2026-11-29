@@ -53,7 +53,7 @@
 | 절 제목 | 읽는 담당 | 내용 |
 |---|---|---|
 | `기본 결정값` | PM(0단계) | 프레임워크·라우터·상태관리·폼·테스트 도구 버전 |
-| `명령어` | 전원 | 개발 서버, mock 모드, 빌드, 린트, 테스트 |
+| `명령어` | 전원 | 개발 서버, mock 모드, 빌드, 린트, 테스트, 미리보기 |
 | `골격` | fe-feature, fe-reviewer (0단계) | 프로젝트 생성, 진입점, 라우터·서버 상태 설정, 테스트 기반 |
 | `컴포넌트` | fe-design-system, fe-feature, fe-reviewer | 컴포넌트 작성 규칙과 금지 패턴 |
 | `상태·폼` | fe-feature, fe-reviewer | 클라이언트 상태, 폼·검증 |
@@ -61,3 +61,4 @@
 | `중복 요청 방지` | fe-feature, fe-reviewer | `frontend-common`의 정책을 이 프레임워크로 구현하는 코드 |
 | `테스트` | fe-reviewer | 컴포넌트·훅 테스트 방법 |
 | `리뷰 점검` | fe-reviewer, security-reviewer | 이 프레임워크에서 Blocker·Major로 보는 패턴 (XSS 경로 등) |
+| `배포` | infra | `frontend/Dockerfile` 기준(정적 빌드 서빙), CI 명령, 프로덕션 빌드에 넣지 않을 mock 환경변수 |

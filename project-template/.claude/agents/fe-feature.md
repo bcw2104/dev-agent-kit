@@ -28,11 +28,11 @@ Playwright MCP(`mcp__playwright__*`)는 `docs/rules/frontend.md` "화면 확인�
   - `package.json` scripts: `dev`, `dev:mock`(`VITE_API_MOCKING=true vite`), `build`, `lint`, `test`(vitest), `preview`
   - 앱 빌드용 tsconfig에서 `**/*.test.ts(x)`와 `src/test/`를 제외한다 (`frontend-common` "폴더 구조")
   - 스타일 진입점: `src/shared/styles/global.css` **빈 파일만** 만들고 진입점에서 import한다. fe-design-system 폴더에 쓰는 유일한 예외이고(`docs/rules/ownership.md` 표), 이후 이 파일은 fe-design-system 소유다
-  - Vite proxy: `/api` → 로컬 백엔드 (같은 출처 구성)
+  - Vite proxy: `/api` → 로컬 백엔드 (`frontend-common` 'API 클라이언트·인증·에러'의 proxy 설정, 포트는 infra 리포트)
   - `shared/api/http.ts`: `frontend-common` "API 클라이언트·인증·에러" (쿠키 인증, CSRF, 성공·에러 인터셉터, `ApiError`, `ApiResponse`·`PageResponse`·`CursorPageResponse` 타입)
   - `app/`: 서버 상태 클라이언트, 라우터, 레이아웃 배치 자리 (`{{FRONTEND}}` "골격")
-  - MSW: `msw` 설치, `src/mocks/handlers.ts`, `public/mockServiceWorker.js`, 진입점에서 `import.meta.env.DEV && VITE_API_MOCKING === 'true'`일 때만 동적 import로 시작, `.env.development`에 `VITE_API_MOCKING=false`
-  - 로그인 상태: `me` 쿼리(`GET /api/auth/me`, `{{FRONTEND}}` "서버 상태·API 호출")와 http 클라이언트의 CSRF 재시도·401 예외 경로 (`frontend-common` "API 클라이언트·인증·에러"). `/api/auth/me`는 auth 기능 전까지 없으므로 404면 비로그인으로 처리한다
+  - MSW: `src/mocks/handlers.ts`, `public/mockServiceWorker.js`와 조건부 시작 (`frontend-common` 'API 클라이언트·인증·에러'의 MSW mock)
+  - 로그인 상태: `me` 쿼리(`GET /api/auth/me`, `{{FRONTEND}}` "서버 상태·API 호출")와 http 클라이언트의 CSRF 재시도·401 예외 경로 (`frontend-common` "API 클라이언트·인증·에러"). `/api/auth/me`는 auth 기능 전까지 없으므로 401·404면 비로그인으로 처리한다
   - `useSubmitLock` (`{{FRONTEND}}` "중복 요청 방지"), `shared/lib/date` (UTC → 로컬 표시)
 - 완료 기준: `npm run build`, `npm run lint` 통과. 실제 백엔드 프록시 확인은 0-6에서 PM이 한다
 

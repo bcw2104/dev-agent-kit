@@ -51,8 +51,8 @@ Playwright MCP(`mcp__playwright__*`)는 `docs/rules/frontend.md` "화면 확인�
 - 접근성: 키보드 조작, 포커스 관리, label, alt, 명도 대비
 - **중복 요청 방지**: 데이터를 바꾸는 요청에 `frontend-common` "중복 요청 방지"가 적용됐는지 본다. 생성·결제·삭제 요청에 방지가 없거나 `isPending` 확인만 있으면 Blocker다
 - 화면 기획서와의 불일치 (누락된 상태, 다른 문구)
-- MSW가 프로덕션에서 동작하지 않는지: `npm run build` 결과물(`dist/assets`)에 msw 코드가 없고, 진입점이 개발 모드 + `VITE_API_MOCKING=true`일 때만 Service Worker를 등록하는지 (`public/mockServiceWorker.js` 파일이 dist에 복사되는 것 자체는 문제가 아니다)
-- 불필요한 리렌더링, 과도한 메모이제이션, 번들 크기
+- MSW가 프로덕션에서 동작하지 않는지 (`frontend-common` 'API 클라이언트·인증·에러'의 MSW mock 기준, `npm run build` 결과물로 확인)
+- 성능: 측정 근거 없는 최적화와 불필요한 갱신(프레임워크별 패턴은 `{{FRONTEND}}` "리뷰 점검"), 번들 크기
 
 ## 하지 않는 일
 - 구현 파일 직접 수정

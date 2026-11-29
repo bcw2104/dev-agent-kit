@@ -2,7 +2,7 @@
 name: {영문-kebab-case-이름}
 description: {무엇을 맡고 언제 투입하는지 한두 문장. PM이 위임할 에이전트를 고를 때 이 문장을 읽는다}
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
-skills: {항상 쓰는 스킬. 예: 백엔드 역할이면 {{BACKEND}}, 프론트 역할이면 frontend-common과 {{FRONTEND}}, 또는 프로젝트 스킬. 필요 없으면 이 줄을 지운다}
+skills: {항상 쓰는 스킬. 예: 백엔드 역할이면 {{BACKEND}}(DB 스키마·쿼리·잠금을 다루면 {{DB}}도), 프론트 역할이면 frontend-common과 {{FRONTEND}}, 또는 프로젝트 스킬. 필요 없으면 이 줄을 지운다}
 omitClaudeMd: true
 model: opus
 ---
