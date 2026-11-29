@@ -91,11 +91,15 @@ for (const [area, { req, skills: list }] of Object.entries(areas)) {
     for (const [, q] of read(f).matchAll(/['"]([^'"\n]{2,30})['"]/g))
       if (union.has(q) && !all.every((h) => h.has(q))) fail(`${f}: 절 "${q}"가 ${area} 스킬 일부에만 있음 (${list.filter((s, i) => !all[i].has(q)).join(", ")}에 없음)`);
 }
-// 4-1. 모든 백엔드 스킬의 "DB 연결" 절에 모든 DB 스킬 행이 있다 (없는 조합은 쓸 수 없다)
+// 4-1. "DB 연결" 표의 행 = 그 백엔드가 지원하는 DB. 백엔드마다 1개 이상, 행은 있는 DB 스킬만, 모든 DB 스킬은 어느 백엔드든 지원한다
+const supported = new Set();
 for (const b of areas.backend.skills) {
   const sec = (read(`${PSK}/${b}/SKILL.md`).split(/^## DB 연결$/m)[1] || "").split(/^## /m)[0];
-  for (const d of areas.db.skills) if (!sec.includes(d)) fail(`${b}: "DB 연결"에 ${d} 행이 없음`);
+  const rows = [...sec.matchAll(/^\| `(db-[a-z0-9-]+)` \|/gm)].map((m) => m[1]);
+  if (!rows.length) fail(`${b}: "DB 연결" 표에 DB 행이 없음`);
+  for (const d of rows) { if (!areas.db.skills.includes(d)) fail(`${b}: "DB 연결"의 ${d}가 스킬로 없음`); supported.add(d); }
 }
+for (const d of areas.db.skills) if (!supported.has(d)) fail(`${d}: 어느 백엔드의 "DB 연결"에도 없음 (고를 수 없는 DB)`);
 // 4-2. 자리표시자는 {{BACKEND}}·{{DB}}·{{FRONTEND}}만 쓴다 (init-project.sh가 이것만 바꾼다)
 for (const f of docs.filter((d) => d.startsWith("project-template/")))
   for (const [m] of read(f).matchAll(/\{\{[^}]*\}\}/g)) if (!["{{BACKEND}}", "{{DB}}", "{{FRONTEND}}"].includes(m)) fail(`${f}: 알 수 없는 자리표시자 ${m}`);

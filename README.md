@@ -46,12 +46,13 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 
 | 영역 | 고를 수 있는 스택 |
 |---|---|
-| 백엔드 | Spring(Spring Boot + JPA/QueryDSL/MyBatis), Python(FastAPI + SQLAlchemy + Alembic) |
-| DB | MySQL, PostgreSQL (어느 백엔드와도 조합할 수 있다) |
-| 프론트 | React, Vue (둘 다 TypeScript + Vite) |
+| 백엔드 | Spring(Spring Boot + JPA/QueryDSL/MyBatis), Python(FastAPI + SQLAlchemy + Alembic), Node(표준 라이브러리, 빌드 없음) |
+| DB | MySQL, PostgreSQL (Spring·Python), 없음(파일·메모리, Node) |
+| 프론트 | React, Vue (TypeScript + Vite), Vanilla(빌드 없는 ES 모듈) |
 
 - 에이전트는 스택과 무관하게 역할만 정의하고, 경로·명령·코드 패턴 같은 스택 지시는 스택별 규칙 스킬(`project-template/.claude/skills/`)에만 있다. 에이전트는 고른 스택의 스킬을 미리 불러와 쓴다.
-- **스택 추가**: 같은 영역의 기존 스킬을 복사해 `backend-<스택>`, `db-<엔진>`, `frontend-<스택>` 폴더를 만들고 필수 절을 채우면 `/agent-template` 선택지에 바로 나온다. 에이전트는 고치지 않는다. 필수 절과 절차는 `project-template/.claude/skills/README.md`.
+
+- **목록에 없는 스택**: `/agent-template`에서 "Other"에 스택 이름(예: Go, Svelte)을 적으면, 공식 문서와 기존 코드를 근거로 그 스택의 규칙 스킬 초안을 키트에 만들고 테스트를 통과시킨 뒤 승인을 받아 그 스택으로 프로젝트를 만든다. 다음 프로젝트부터는 목록에 나온다. 기존 프로젝트는 `/stack-check`가 같은 방식으로 "만듦" 후보를 낸다. 직접 만들려면 `project-template/.claude/skills/README.md`의 "새 스택 추가하기". 에이전트는 고치지 않는다.
 
 ## 프로젝트에 맞게 고치기
 
@@ -75,7 +76,7 @@ Claude Code로 1인 개발회사를 운영하는 키트. 당신은 **CEO**로서
 
 ### 에이전트·스택 점검: `/stack-check`
 
-프로젝트가 자리 잡은 뒤나 방향이 바뀌었을 때 돌린다. 에이전트별 위임 기록·관련 폴더·위임 1회 시작 비용, 규칙 스킬과 실제 코드 스택의 차이, 쓰지 않는 스킬 절, 설치되지 않은 플러그인 지시, 키트 최신본과의 차이를 근거로 항목마다 유지·줄임·뺌·바꿈을 제안한다. 빼거나 바꾸는 것은 승인한 뒤에만 적용한다. 예전 구조(`*-conventions`) 프로젝트는 새 스택 스킬로 옮기는 안도 낸다.
+프로젝트가 자리 잡은 뒤나 방향이 바뀌었을 때 그 프로젝트에서 돌린다. 기준은 공통 템플릿이 아니라 그 프로젝트의 코드·계획·위임 기록이다. 에이전트별 위임 기록·관련 폴더·위임 1회 시작 비용, 규칙 스킬과 실제 코드 스택의 차이, 미리 로드되지만 쓰이지 않는 스킬 절, 이 프로젝트에서 켜지지 않은 플러그인 지시를 근거로 항목마다 유지·줄임·뺌·바꿈을 제안한다. 빼거나 바꾸는 것은 승인한 뒤에만 적용한다.
 
 ## 키트 업데이트와 다른 PC
 

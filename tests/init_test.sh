@@ -15,6 +15,10 @@ for be in $(echo "$LIST" | awk -F'\t' '$1=="backend"{print $2}'); do
  for db in $(echo "$LIST" | awk -F'\t' '$1=="db"{print $2}'); do
   for fe in $(echo "$LIST" | awk -F'\t' '$1=="frontend"{print $2}'); do
     P="$T/$be-$db-$fe"
+    if ! grep -q "^| \`db-$db\` |" "$ROOT/project-template/.claude/skills/backend-$be/SKILL.md"; then
+      bash "$ROOT/init-project.sh" --backend "$be" --db "$db" --frontend "$fe" "$P" >/dev/null 2>&1 && fail "$be/$db: 지원하지 않는 조합이 성공함"
+      echo "ok - $be + $db 는 지원하지 않는 조합으로 거부됨"; continue
+    fi
     bash "$ROOT/init-project.sh" --backend "$be" --db "$db" --frontend "$fe" "$P" >/dev/null
     got="$(ls "$P/.claude/skills" | sort | tr '\n' ' ')"
     want="$(printf '%s\n' "backend-$be" "db-$db" frontend-common "frontend-$fe" | sort | tr '\n' ' ')"

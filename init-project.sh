@@ -10,11 +10,15 @@ KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE="$KIT_DIR/project-template"
 SKILLS="$TEMPLATE/.claude/skills"
 
+dbs_of() {  # 백엔드 스킬 "DB 연결" 표에 행이 있는 DB = 그 백엔드가 지원하는 DB
+  grep -o '^| `db-[a-z0-9-]*` |' "$SKILLS/$1/SKILL.md" | sed 's/^| `//; s/` |$//'
+}
 list_stacks() {  # 영역별 스택 스킬 이름과 description (frontend-common은 항상 복사하므로 뺀다)
   local d
   for d in "$SKILLS"/backend-*/ "$SKILLS"/db-*/ "$SKILLS"/frontend-*/; do
     d="$(basename "$d")"; [ "$d" = frontend-common ] && continue
-    printf '%s\t%s\t%s\n' "${d%%-*}" "${d#*-}" "$(sed -n 's/^description: //p' "$SKILLS/$d/SKILL.md" | head -1)"
+    extra=""; case "$d" in backend-*) extra=" (지원 DB: $(dbs_of "$d" | sed 's/db-//g' | tr '\n' ' ' | sed 's/ $//; s/ /, /g'))" ;; esac
+    printf '%s\t%s\t%s%s\n' "${d%%-*}" "${d#*-}" "$(sed -n 's/^description: //p' "$SKILLS/$d/SKILL.md" | head -1)" "$extra"
   done
 }
 
@@ -34,6 +38,9 @@ if [ -z "$TARGET" ] || [ ! -f "$SKILLS/$BACKEND/SKILL.md" ] || [ ! -f "$SKILLS/$
   echo "사용법: ./init-project.sh --backend <스택> --db <엔진> --frontend <스택> <프로젝트 경로>"
   echo "고를 수 있는 스택:"; list_stacks | awk -F'\t' '{print "  " $1 ": " $2}'
   exit 1
+fi
+if ! dbs_of "$BACKEND" | grep -qx "$DB"; then
+  echo "$BACKEND는 $DB를 지원하지 않는다. 고를 수 있는 DB: $(dbs_of "$BACKEND" | tr '\n' ' ')"; exit 1
 fi
 mkdir -p "$TARGET"
 TARGET="$(cd "$TARGET" && pwd)"
