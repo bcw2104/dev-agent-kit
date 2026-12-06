@@ -35,6 +35,12 @@
 - **Ponytail 플러그인과의 우선순위**: `docs/rules/`·CLAUDE.md·에이전트 정의·스킬의 지침, CEO 결정, 에이전트별 완료 기준(테스트·QA·보안 리뷰·리포트 형식)이 Ponytail 규칙보다 **우선**한다. CEO 결정으로 넣은 장치(감사 기록, 백업, 배포 안전장치, 빈도 제한 등)는 "요청 안 한 기능"으로 보지 않고 삭제·축소를 제안하지 않는다. Ponytail 은 코드를 쓰는 개발 담당(be-api·be-domain·fe-feature·fe-design-system·infra·be-reviewer·fe-reviewer)에만 주입한다 (키트 `install.sh`가 넣는 env `PONYTAIL_SUBAGENT_MATCHER`. dba·qa·security-reviewer·기획은 미적용). 임시 우회 주석은 Ponytail의 `shortcut:` 대신 위 "고칠 때"의 `TODO(debt): 사유`와 부채 장부 요청을 쓴다. 메인(PM) 세션에도 켜진다 — 서브에이전트 주입이 메인 세션 모드를 따르는 구조라(`PONYTAIL_DEFAULT_MODE=off`면 주입도 꺼짐) 끄지 않는다. 메인 세션에서도 위 우선순위가 그대로 적용된다.
   - 모바일: mobile-feature·mobile-reviewer에도 주입한다. <!--mobile-->
 
+## 디자인 작업 (impeccable + Claude Design)
+- 디자인 작업(시각 방향·컨셉, 디자인 토큰·테마, 화면 디자인, 디자인 비평·다듬기)에는 **impeccable 스킬**(`impeccable:impeccable`)과 **Claude Design**(Claude 아티팩트의 Design 캔버스)만 쓴다. 다른 디자인 스킬·플러그인은 CEO 승인 없이 쓰지 않는다.
+- 디자인을 맡은 담당(fe-design-system, fe-feature, mobile-feature)은 작업 전에 Skill 도구로 impeccable을 불러 그 절차(제품 정보 `PRODUCT.md`, 디자인 기록 `DESIGN.md`, 마무리 리뷰)를 따른다. 리뷰어(fe-reviewer, mobile-reviewer)의 디자인 품질 점검도 impeccable의 `critique`·`audit`(네이티브는 `audit.native.md`) 기준을 쓴다.
+- 고를 디자인 시안·컨셉은 PM이 Claude Design 캔버스에 올려 CEO에게 보인다. 아티팩트 도구가 없는 담당은 시안 파일 경로를 리포트에 적고, PM이 캔버스에 옮긴다.
+- 고른 방향은 `DESIGN.md`(impeccable이 쓰는 디자인 기록)에 남기고, 구현은 그 기록과 소유권 표의 담당 영역을 따른다.
+
 ## 문서 찾기 (graphify, 설치돼 있으면 · 토큰 절감)
 - 여러 진행판·리포트·명세에 걸친 내용을 찾을 때는 파일을 통째로 여러 개 읽기 전에 **`graphify query "<질문>"`**(프로젝트 루트에서 실행, `graphify-out/graph.json`)로 관련 문서·위치를 먼저 좁힌다. 그다음 필요한 파일의 필요한 부분만 읽는다.
 - 그래프는 큰 변경 뒤에만 갱신되므로 최근 변경은 빠져 있을 수 있다. 그래프에 없거나 오래돼 보이면 `grep`으로 확인한다. PM이 지정한 입력 문서·리포트는 그대로 직접 읽는다.
