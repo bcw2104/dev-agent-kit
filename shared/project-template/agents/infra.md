@@ -25,7 +25,7 @@ The infra row of the table in `docs/rules/ownership.md`.
 - Tasks
   - `docker-compose.yml`: the DB service follows 'Local and test environment' of the DB rule skill (version and charset are the confirmed values in `docs/rules/stack.md`), UTC time zone, health check, volume, port. Account and password are read from `.env`
   - `.env.example`: required environment variables and example values (do not put in real secrets)
-  - Root `.gitignore`: `.env`, build outputs, IDE files, OS junk files
+  - Root `.gitignore`: `.env`, build outputs, IDE files, OS junk files, browser automation records (`.playwright-cli/`)
   - CI (`.github/workflows/ci.yml`, trigger is `workflow_dispatch` only, per "Git" in `docs/rules/basics.md`): backend uses the CI commands of 'Deployment' in the backend rule skill, frontend uses the CI commands of `{{FRONTEND}}` 'Deployment' (build, lint, test), E2E (choose by input value if needed)
   - Reverse proxy draft: `/api` → backend, everything else → frontend static files, security headers
 - Definition of done: the DB is healthy via `docker compose up -d` (leave it running after checking; the PM brings it down or deletes volumes), CI workflow syntax is validated (`actionlint` if possible), and every workflow's `on:` is confirmed to be `workflow_dispatch` only

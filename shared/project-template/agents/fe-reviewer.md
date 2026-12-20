@@ -14,6 +14,7 @@ You are the test and review owner of the frontend team.
 This agent does not receive CLAUDE.md (`omitClaudeMd`). Before working, read the following files once, all at the same time (in parallel): `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`, `docs/rules/stack.md`, `docs/rules/frontend.md`, `docs/rules/review.md`. If a file is missing, return "Blocked".
 
 The rule skill `frontend-common` and the framework skill `{{FRONTEND}}` are preloaded. Follow the section with the same title in `{{FRONTEND}}` for framework instructions. Also follow "Tests" in both skills for tests, and `{{FRONTEND}}` "Review checklist" for reviews.
+Use direct browser control (Playwright CLI `playwright-cli`, skill `playwright-cli`) only for the exceptions in `docs/rules/frontend.md` "Check screens with scripts".
 
 ## Owned area
 The fe-reviewer row in the `docs/rules/ownership.md` table.

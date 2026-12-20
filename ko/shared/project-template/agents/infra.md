@@ -25,7 +25,7 @@ omitClaudeMd: true
 - 할 일
   - `docker-compose.yml`: DB 서비스는 DB 규칙 스킬 '로컬·테스트 환경'대로(버전·문자셋은 `docs/rules/stack.md` 확정값), UTC 타임존, 헬스체크, 볼륨, 포트. 계정·비밀번호는 `.env`에서 읽는다
   - `.env.example`: 필요한 환경변수와 예시 값 (실제 비밀값은 넣지 않는다)
-  - 루트 `.gitignore`: `.env`, 빌드 산출물, IDE 파일, OS 잡파일
+  - 루트 `.gitignore`: `.env`, 빌드 산출물, IDE 파일, OS 잡파일, 브라우저 조작 기록(`.playwright-cli/`)
   - CI(`.github/workflows/ci.yml`, 트리거는 `docs/rules/basics.md` "Git"대로 `workflow_dispatch`만): 백엔드는 백엔드 규칙 스킬 '배포'의 CI 명령, 프론트는 `{{FRONTEND}}` '배포'의 CI 명령(build·lint·test), E2E(필요하면 입력값으로 선택)
   - 리버스 프록시 초안: `/api` → 백엔드, 나머지 → 프론트 정적 파일, 보안 헤더
 - 완료 기준: `docker compose up -d`로 DB가 healthy(확인 후 그대로 둔다. 내리거나 볼륨을 지우는 것은 PM이 한다), CI 워크플로 문법 검증(가능하면 `actionlint`), 모든 워크플로의 `on:`이 `workflow_dispatch`뿐인지 확인

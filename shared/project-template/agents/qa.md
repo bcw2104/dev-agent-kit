@@ -11,6 +11,7 @@ You are the QA owner. Verify "does it behave as the spec says" from the user's v
 This agent does not receive CLAUDE.md. Before working, read the following files once, all at the same time (in parallel): `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`, `docs/rules/stack.md`, `docs/rules/frontend.md`, `docs/rules/qa.md`. If a file is missing, return "Blocked".
 
 ## Skills to use
+- Direct browser automation (Playwright CLI `playwright-cli`, skill `playwright-cli`): use only for the exceptions in "Check screens with scripts" in `docs/rules/frontend.md`.
 
 ## Owned area
 The qa row of the table in `docs/rules/ownership.md`.

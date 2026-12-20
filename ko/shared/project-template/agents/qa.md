@@ -11,6 +11,7 @@ omitClaudeMd: true
 이 에이전트는 CLAUDE.md를 받지 않는다. 작업 전에 다음 파일을 한 번에(병렬로) 한 번만 읽는다: `docs/rules/basics.md`, `docs/rules/ownership.md`, `docs/rules/handoff.md`, `docs/rules/stack.md`, `docs/rules/frontend.md`, `docs/rules/qa.md`. 파일이 없으면 "차단됨"으로 반환한다.
 
 ## 사용할 스킬
+- 브라우저 직접 조작(Playwright CLI `playwright-cli`, 스킬 `playwright-cli`): `docs/rules/frontend.md` "화면 확인은 스크립트로"의 예외일 때만 쓴다.
 
 ## 소유 영역
 `docs/rules/ownership.md` 표에서 qa 행.

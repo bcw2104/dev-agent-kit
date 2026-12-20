@@ -10,6 +10,7 @@ dev-agent-kit/
 ├── README.md                # summary for humans
 ├── README.ko.md, SETUP.ko.md # Korean versions of these two documents
 ├── ko/                      # Korean content, same paths as the English originals (ko/shared, ko/claude, ko/codex). Used with --lang ko
+├── CLAUDE.md, LICENSE       # rules for editing this kit, MIT license
 ├── .gitattributes           # keeps .sh files LF (for Windows clones)
 ├── tests/                   # install_test.sh, codex_install_test.sh (install), init_test.sh (template application), harness_test.sh (reference consistency), guard_test.sh (guard hook), parity_test.sh (English and Korean files match)
 ├── shared/                  # sources shared by both tools
@@ -20,7 +21,7 @@ dev-agent-kit/
 │   └── project-template/    # for web/app projects (only the chosen agents are copied)
 │       ├── agents/          # 12 common agents + 2 mobile. Sources are in Claude format (.md); Codex projects get them converted to .toml
 │       ├── skills/          # stack rule skills (only the chosen ones are copied). How to add a new stack is in that folder's README.md
-│       └── docs/            # research, prd, screens, api, db, adr, handoff (agent reports), rules (rules agents read: basics, ownership, handoff, stack, review, frontend, qa), templates
+│       └── docs/            # research, prd, screens, api, db, adr, security, handoff (agent reports), rules (rules agents read: basics, ownership, handoff, stack, review, frontend, qa), templates
 ├── claude/                  # Claude Code only
 │   ├── install.sh           # installs and updates the global settings (global/) into ~/.claude (one-way, safe to rerun)
 │   ├── init-project.sh      # applies CLAUDE.md, .claude/agents/, .claude/skills/, docs/ to a project
@@ -92,7 +93,7 @@ Run for each new (or existing) project.
 ```
 - If you run `/agent-template` in the project, it investigates the project, proposes fitting agents and stacks, and after approval runs this command. If you include only some agents with `--agents`, the script prints "places to tidy up" and `/agent-template` adjusts those lines to the project.
 - The following is for web/app projects. The guard hook applies only to web/app agent names, and the prohibitions of `--light` agents are kept by instructions alone.
-- This creates `CLAUDE.md`, `.claude/agents/` (the chosen agents; if `--agents` is omitted, the 12 common agents, plus 2 more if you choose mobile), `.claude/skills/` (the chosen backend skill + `frontend-common` + the chosen frontend skill), and the `docs/` folder. Existing files are not overwritten. `{{BACKEND}}`, `{{DB}}`, `{{FRONTEND}}` in the copied files become the chosen skill names. If a `CLAUDE.md` already exists, it is not overwritten but saved as `CLAUDE.dev-company.md`, so merge the two files.
+- This creates `CLAUDE.md`, `.claude/agents/` (the chosen agents; if `--agents` is omitted, the 12 common agents, plus 2 more if you choose mobile), `.claude/skills/` (the chosen backend and DB skills + `frontend-common` + the chosen frontend skill, plus the chosen mobile skills), and the `docs/` folder. Existing files are not overwritten. `{{BACKEND}}`, `{{DB}}`, `{{FRONTEND}}` in the copied files become the chosen skill names. If a `CLAUDE.md` already exists, it is not overwritten but saved as `CLAUDE.dev-company.md`, so merge the two files.
 - Then open Claude Code in that project and request **"Start from Step 0 (initial setup)"**. The PM (main session) fills **8. Tech stack and project decisions** in `CLAUDE.md` with the rule skills' "Default decisions" and gets confirmation, builds the skeleton, test foundation and E2E environment, and then changes **9. Commands** to the real commands.
 - When applying to an existing project, fill the confirmed values in section 8 to match the actual setup, and if the repository structure differs, also adjust the paths in the section 3 ownership table and the backend rule skill's "Folder structure and ownership" table.
 - Agents only the project needs are also placed in that project's `.claude/agents/` (CLAUDE.md section 1 "Project-specific agents", template in `docs/templates/agent.md`). Edit the copied common agents right away to fit the project.
@@ -125,7 +126,7 @@ Run the same company in Codex (OpenAI). The template sources (`shared/`) are the
    - The executable files go into the same installed bundle as the Claude version, `~/.agents/dev-agent-kit/` (only `codex/` is added). After installation it works without the kit folder.
    - The global skills `agent-template`, `harness-optimize`, `stack-check` are copied into `~/.agents/skills/` (Codex's user skill location). Each skill's `agents/openai.yaml` sets `allow_implicit_invocation: false`, so it works only when called directly, like `$agent-template`.
    - The guard hook is registered in `PreToolUse` of `~/.codex/hooks.json` (shell `Bash`, file edit `apply_patch`). What it blocks is the same as the Claude version. **Codex runs a new hook only after you trust it once, so** check and trust it with `/hooks` in the Codex CLI.
-   - (Optional) Install the external plugin with `./codex/plugins.sh` (modern-web-guidance. Below, "External plugins (optional)"). Codex has no design canvas like Claude Design, so the Codex version of the rules builds mockups as HTML files and shows them.
+   - (Optional) Install the external plugins with `./codex/plugins.sh` (modern-web-guidance, Playwright CLI. Below, "External plugins (optional)"). Codex has no design canvas like Claude Design, so the Codex version of the rules builds mockups as HTML files and shows them.
    - The permission rules (`claude/global/settings/permissions.json`) are not carried over. In Codex the sandbox and approval settings are the default protection, and approval of paid work is handled by the operating rules (`AGENTS.md` section 7).
 3. Verify: `ls ~/.agents/skills` shows the three skills, and `~/.codex/hooks.json` has exactly one `dev-agent-kit guard` command. Running `./codex/install.sh` again changes nothing.
 4. Apply to a project: in Codex in the project folder, `$agent-template`; to do it yourself, `./codex/init-project.sh` (options are the same as section 3). It puts this into the project:
@@ -158,12 +159,12 @@ The kit is a template, so it has no automatic sync. The repository is the refere
 - **Get a new kit version**: in the kit folder, `git pull` → `./claude/install.sh` (and `./codex/install.sh` too if you use Codex). The global settings (`/agent-template`, `/stack-check`, `/harness-optimize`, permission rules, guard hook) are updated. Common agents and rule skills (`shared/project-template/`) apply from the next `init-project.sh`; for projects already created, apply them yourself when needed.
 - **Another PC**: clone the kit and install in the same order as section 1.
 - **Modify the kit**: edit in the kit folder, then commit and push. For global skills, edit the kit's `claude/global/skills/` and `codex/global/skills/`, not `~/.claude/skills/` or `~/.agents/skills/`, and then install with each `install.sh` (changes made in `~/.claude` are backed up and overwritten at the next install).
-- After editing agents, skills or docs, verify with `bash tests/harness_test.sh` (also `tests/init_test.sh` if you changed template application, `tests/guard_test.sh` if you changed the guard hook, and `tests/install_test.sh` and `tests/codex_install_test.sh` if you changed the install scripts).
+- After editing agents, skills or docs, verify with `bash tests/harness_test.sh` (also `tests/init_test.sh` if you changed template application, `tests/guard_test.sh` if you changed the guard hook, `tests/install_test.sh` and `tests/codex_install_test.sh` if you changed the install scripts, and `tests/parity_test.sh` if you changed English or Korean content).
 - After installation you may move or delete the kit folder. But moving my stack into the kit (`/agent-template move`) needs the kit repository, so if you moved it, rerun `./claude/install.sh` (and `./codex/install.sh`) from the new location to update the repository path.
 
 ## External plugins (optional)
 
 The kit instructions use some external plugin skills **if installed** (the agents' "Plugin skills (if installed)" section, "Plugins" in `docs/rules/basics.md`). The kit works as is without them.
-- Install: from the kit folder, `./claude/plugins.sh` (modern-web-guidance, security-guidance). For Codex, `./codex/plugins.sh` (modern-web-guidance only; security-guidance is Claude-only). If you install the same plugin in both tools, it works with the same instructions.
-- Third-party plugins: the optional plugins that `claude/plugins.sh` and `codex/plugins.sh` install are not bundled in this repository. They are downloaded from their own sources and keep their own licenses: modern-web-guidance (Apache-2.0), Security Guidance (Apache-2.0). The kit works without them.
+- Install: from the kit folder, `./claude/plugins.sh` (modern-web-guidance, security-guidance, Playwright CLI and its skill). For Codex, `./codex/plugins.sh` (modern-web-guidance, Playwright CLI; security-guidance is Claude-only). Playwright CLI needs npm. If you install the same plugin in both tools, it works with the same instructions.
+- Third-party plugins: the optional plugins that `claude/plugins.sh` and `codex/plugins.sh` install are not bundled in this repository. They are downloaded from their own sources and keep their own licenses: modern-web-guidance (Apache-2.0), Security Guidance (Apache-2.0), Playwright CLI (Apache-2.0, Microsoft). Names are used only to describe them; the kit is not affiliated with or endorsed by their owners. The kit works without them.
 - If an installed plugin skill's name differs from the instructions (check with `claude plugin list`), fix the matching section in `shared/project-template/`.

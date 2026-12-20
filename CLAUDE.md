@@ -29,7 +29,7 @@ This repository is a kit for running a one-person dev company with Claude Code o
 - If you change a skill section title that agents look up, fix the places that reference it too.
 - If you add or remove files, agents or plugins, update the lists and counts in `README.md` and `SETUP.md` too (12 agents, 14 with mobile, etc.).
 - English is the default language. Write new content in English first, then the Korean twin under `ko/`. Outside `ko/` and the `.ko.md` files, Korean appears only where a script must match Korean content (`tool_words` in `shared/init-project.sh`, regexes in `check.js`).
-- External plugins stay optional: every rule that uses one says "if installed" and works without it. Reference external plugin skills only in the agent's "Plugin skills (if installed)" section, and use only plugins that are in `plugins.sh` (modern-web-guidance, security-guidance).
+- External plugins stay optional: every rule that uses one says "if installed" and works without it. Reference external plugin skills only in the agent's "Plugin skills (if installed)" section, and use only plugins that are in `plugins.sh` (modern-web-guidance, security-guidance, Playwright CLI).
 
 ## Verification (needs node)
 | What you changed | Run |
