@@ -1,0 +1,18 @@
+# Project-specific agent rules
+
+Detailed rules for CLAUDE.md section 1 "Project-specific agents". Read this when creating or replacing an agent.
+
+The agents in the CLAUDE.md section 1 organization table are **common agents copied** from the kit into this project's `.claude/agents/`. They are files of this repository, so adapt them to the project. Add agents needed only by this project as **project-specific** agents.
+- **Do not put project-specific content in**: in an agent definition, common or specific, write only the role. This project's subject matter, terms, product criteria and decisions go in the matching document in `docs/` (`docs/rules/`, PRD, ADR) or in a project-specific skill, and the agent reads that document. A project-specific agent is for a new role, not a place to hold project content.
+- **Location**: `.claude/agents/{name}.md` (committed to this repository). Do not put it in `~/.claude/agents/` (global). It would intrude into the agent list of every other project.
+- **Adding**: create one only for a role the common agents do not have (e.g. payment integration `payment-integrator`, batch `batch-dev`). If it overlaps an existing role, do not create a new one; use the common agent or replace it as below.
+- **Modifying**: edit a copied common agent file directly (e.g. in this project be-reviewer also takes on the E2E scenario check, so edit the tasks in `be-reviewer.md`. Do not edit stack instructions here, see "Stack" below). Write the reason for the change in `docs/handoff/_project/README.md`. If the kit's same agent changes and you want to pick it up, the PM compares with the kit file and ports it manually.
+- **Stack**: common agent bodies are independent of the stack, and stack-specific instructions live only in the rule skills chosen when the project was created (`{{BACKEND}}`, `{{DB}}`, `frontend-common`, `{{FRONTEND}}`). To fix or add stack instructions, edit that skill, not the agent. To change the stack, copy another stack skill from the kit (`shared/project-template/skills/`) and change the skill names in the agent frontmatter `skills:` and body. Finished Step 0 mode sections may be reduced to a single line "Done".
+- **How to create**: copy `docs/templates/agent.md` and fill it in. Creating and replacing are operating rule changes, so get CEO approval (section 7).
+- **Registration**: after creating it, be sure to reflect it in the places below. Do not delegate to an unregistered agent.
+  - Add a row to the section 1 organization table (role, deployment step)
+  - When to deploy it in the section 2 workflow (where among the existing steps it fits)
+  - Add its owned area to the `docs/rules/ownership.md` table. If you take an area from an existing owner, edit that row too so they do not overlap
+- **Follow the common rules as they are**: put `omitClaudeMd: true` in the frontmatter, and put `docs/rules/basics.md`, `ownership.md` and `handoff.md` (plus `review.md` for review roles and `stack.md` for technical work) in "Rules to read first". Prohibition rules (including cost approval), ownership, report format and verdict criteria are in those files, so do not rewrite them in the agent body.
+- If a project-specific skill is needed, put it in `.claude/skills/{name}/SKILL.md` (same principle).
+- **The guard hook applies only to the kit's common agent names.** A project-specific agent with a new name is not blocked by the hook from git prohibitions (branch operations, force push, etc.) or write scope, and keeps them only through its "Out of scope" instructions. Agents with common names keep the hook even after you edit them (whether they commit is also decided by name).
