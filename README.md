@@ -10,7 +10,7 @@ Language: English by default. For Korean templates, agents and commands, install
 2. Open Claude Code in that folder and say:
    > Read SETUP.md and set it up
 
-To do it yourself, run `./claude/install.sh`. The external plugins that the instructions use "if installed" (modern web platform guidance, Anthropic Security Guidance, Playwright CLI) are optional; install them with `./claude/plugins.sh` (for Codex, `./codex/plugins.sh`). If you use **Codex**, run `./codex/install.sh` and see "Using with Codex" below. On Windows, do the same in Git Bash; the caveats are in SETUP.md "Setting up on Windows".
+To do it yourself, run `./claude/install.sh`. The external plugins that the instructions use "if installed" (modern web platform guidance, Anthropic Security Guidance, Playwright CLI; for Codex, OpenAI Codex Security instead of Security Guidance) are optional; install them with `./claude/plugins.sh` (for Codex, `./codex/plugins.sh`). If you use **Codex**, run `./codex/install.sh` and see "Using with Codex" below. On Windows, do the same in Git Bash; the caveats are in SETUP.md "Setting up on Windows".
 
 ## Starting a new project
 
@@ -110,4 +110,4 @@ The kit is a template, so there is no automatic sync. On install, the executable
 
 MIT
 
-Third-party plugins: the optional plugins that `claude/plugins.sh` and `codex/plugins.sh` install are not bundled in this repository. They are downloaded from their own sources and keep their own licenses: modern-web-guidance (Apache-2.0), Security Guidance (Apache-2.0), Playwright CLI (Apache-2.0, Microsoft). Names are used only to describe them; the kit is not affiliated with or endorsed by their owners. The kit works without them.
+Third-party plugins: the optional plugins that `claude/plugins.sh` and `codex/plugins.sh` install are not bundled in this repository. They are downloaded from their own sources and keep their own licenses: modern-web-guidance (Apache-2.0), Security Guidance (Apache-2.0), Playwright CLI (Apache-2.0, Microsoft), Codex Security (OpenAI, installed from OpenAI's plugin marketplace under OpenAI's terms). Names are used only to describe them; the kit is not affiliated with or endorsed by their owners. The kit works without them.

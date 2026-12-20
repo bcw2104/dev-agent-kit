@@ -31,7 +31,8 @@
 - **CI는 수동 실행(`workflow_dispatch`)만 둔다.** `push`·`pull_request`·`schedule` 트리거를 넣지 않는다 (비공개 저장소의 Actions 무료 사용량 보호). 평소 검증은 로컬 빌드·테스트와 QA로 한다. 무료 사용량이 넉넉한 공개 저장소라면 CEO 승인으로 바꿀 수 있다.
 
 ## 플러그인 (설치돼 있으면)
-- **Security Guidance 플러그인(Anthropic 공식, 설치돼 있으면)**: 파일 수정 경고·작업 종료(Stop) 변경분 리뷰·커밋 리뷰가 훅으로 자동 실행된다. 구현 담당(be-api·be-domain·fe-feature·fe-design-system·infra)은 경고마다 고치거나, `docs/rules/`·`docs/security/` 에 적힌 **의도된 예외**면 고치지 않고 반환 리포트에 `보안 경고 처리` 항목(경고 요지 → 조치 또는 예외 근거)으로 남긴다. 말없이 넘기지 않는다. 플러그인은 상시 안전망이고 보안 판정은 security-reviewer 가 한다 — 플러그인이 조용해도 5·7단계 보안 점검은 생략하지 않으며, 플러그인 지적이 CEO 결정·보안 기준과 충돌하면 결정이 우선한다. 새 예외는 security-reviewer 확인 후 `docs/security/` 에 기록한다. 설치돼 있지 않으면 이 항목은 무시한다.
+- **Security Guidance 플러그인(Anthropic 공식, 설치돼 있으면)**: 파일 수정 경고·작업 종료(Stop) 변경분 리뷰·커밋 리뷰가 훅으로 자동 실행된다. 구현 담당(be-api·be-domain·fe-feature·fe-design-system·infra)은 경고마다 고치거나, `docs/rules/`·`docs/security/` 에 적힌 **의도된 예외**면 고치지 않고 반환 리포트에 `보안 경고 처리` 항목(경고 요지 → 조치 또는 예외 근거)으로 남긴다. 말없이 넘기지 않는다. 플러그인은 상시 안전망이고 보안 판정은 security-reviewer 가 한다 — 플러그인이 조용해도 5·7단계 보안 점검은 생략하지 않으며, 플러그인 지적이 CEO 결정·보안 기준과 충돌하면 결정이 우선한다. 새 예외는 security-reviewer 확인 후 `docs/security/` 에 기록한다. 설치돼 있지 않으면 이 항목은 무시한다. <!--claude-->
+- **Codex Security 플러그인 (OpenAI 공식, 설치돼 있으면)**: 스스로 돌지 않는다. security-reviewer가 기능마다 변경분 리뷰(`$codex-security:security-diff-scan`)를 돌려 결과를 다시 판정한다. 구현 담당은 따로 할 일이 없다. 설치돼 있지 않으면 이 항목은 무시한다. <!--codex-->
 
 ## 디자인 작업
 - 디자인 작업(시각 방향·컨셉, 디자인 토큰·테마, 화면 디자인, 디자인 비평·다듬기)은 이 절과 `DESIGN.md`를 따른다. 디자인 스킬·플러그인은 CEO 승인 없이 쓰지 않는다.

@@ -126,7 +126,7 @@ Codex(OpenAI)에서 같은 회사를 운영한다. 템플릿 원본(`shared/`)�
    - 실행 파일이 Claude판과 같은 설치본 `~/.agents/dev-agent-kit/`에 들어간다(`codex/`만 더해진다). 설치 뒤에는 키트 폴더 없이 동작한다.
    - 전역 스킬 `agent-template`, `harness-optimize`, `stack-check`가 `~/.agents/skills/`(Codex의 사용자 스킬 위치)에 복사된다. 각 스킬의 `agents/openai.yaml`이 `allow_implicit_invocation: false`라 `$agent-template`처럼 직접 부를 때만 동작한다.
    - 가드 훅이 `~/.codex/hooks.json`의 `PreToolUse`(셸 `Bash`, 파일 수정 `apply_patch`)에 등록된다. 막는 내용은 Claude판과 같다. **Codex는 새 훅을 한 번 신뢰해야 실행하므로** Codex CLI에서 `/hooks`로 확인·신뢰한다.
-   - (선택) 외부 플러그인은 `./codex/plugins.sh`로 설치한다 (modern-web-guidance, Playwright CLI. 아래 "외부 플러그인 (선택)"). Codex에는 Claude Design 같은 디자인 캔버스가 없어, Codex판 규칙은 시안을 HTML 파일로 만들어 보여 준다.
+   - (선택) 외부 플러그인은 `./codex/plugins.sh`로 설치한다 (modern-web-guidance, Playwright CLI, Codex Security. 아래 "외부 플러그인 (선택)"). Codex에는 Claude Design 같은 디자인 캔버스가 없어, Codex판 규칙은 시안을 HTML 파일로 만들어 보여 준다.
    - 권한 규칙(`claude/global/settings/permissions.json`)은 옮기지 않는다. Codex는 샌드박스·승인 설정이 기본 보호이고, 비용 작업 승인은 운영 규칙(`AGENTS.md` 7장)이 맡는다.
 3. 확인: `ls ~/.agents/skills`에 세 스킬이 있고, `~/.codex/hooks.json`에 `dev-agent-kit guard` 명령이 하나 있다. `./codex/install.sh`를 다시 실행하면 아무것도 바꾸지 않는다.
 4. 프로젝트에 적용: 프로젝트 폴더의 Codex에서 `$agent-template`, 직접 하려면 `./codex/init-project.sh` (옵션은 3장과 같다). 프로젝트에 이렇게 들어간다:
@@ -165,6 +165,6 @@ Windows 네이티브(Git Bash)에서 세팅한다. WSL 안에서 설치하면 WS
 ## 외부 플러그인 (선택)
 
 키트 지침은 몇몇 외부 플러그인 스킬을 **설치돼 있으면** 쓴다 (에이전트의 "플러그인 스킬 (설치돼 있으면)" 절, `docs/rules/basics.md`의 "플러그인"). 없어도 키트는 그대로 동작한다.
-- 설치: 키트 폴더에서 `./claude/plugins.sh` (modern-web-guidance, security-guidance, Playwright CLI와 그 스킬). Codex는 `./codex/plugins.sh` (modern-web-guidance, Playwright CLI. security-guidance는 Claude 전용). Playwright CLI는 npm이 필요하다. 두 도구에 같은 플러그인을 깔아 두면 같은 지침으로 동작한다.
-- 외부 플러그인: `claude/plugins.sh`, `codex/plugins.sh`가 설치하는 선택 플러그인은 이 저장소에 들어 있지 않다. 각자의 원본에서 받으며 각자의 라이선스를 따른다: modern-web-guidance (Apache-2.0), Security Guidance (Apache-2.0), Playwright CLI (Apache-2.0, Microsoft). 이름은 설명용으로만 쓰며, 키트는 그 소유자와 관계가 없고 보증받지 않았다. 키트는 이것들 없이도 동작한다.
+- 설치: 키트 폴더에서 `./claude/plugins.sh` (modern-web-guidance, security-guidance, Playwright CLI와 그 스킬). Codex는 `./codex/plugins.sh` (modern-web-guidance, Playwright CLI, 그리고 Claude 전용 security-guidance 대신 OpenAI Codex Security. Codex Security는 security-reviewer가 변경분 리뷰를 부를 때만 돈다). Playwright CLI는 npm이 필요하다. 두 도구에 같은 플러그인을 깔아 두면 같은 지침으로 동작한다.
+- 외부 플러그인: `claude/plugins.sh`, `codex/plugins.sh`가 설치하는 선택 플러그인은 이 저장소에 들어 있지 않다. 각자의 원본에서 받으며 각자의 라이선스를 따른다: modern-web-guidance (Apache-2.0), Security Guidance (Apache-2.0), Playwright CLI (Apache-2.0, Microsoft), Codex Security (OpenAI, OpenAI 플러그인 마켓플레이스에서 OpenAI 약관에 따라 설치). 이름은 설명용으로만 쓰며, 키트는 그 소유자와 관계가 없고 보증받지 않았다. 키트는 이것들 없이도 동작한다.
 - 설치한 플러그인 스킬 이름이 지침과 다르면(`claude plugin list`로 확인) `shared/project-template/`의 해당 절을 고친다.

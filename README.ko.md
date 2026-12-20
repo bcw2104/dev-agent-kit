@@ -10,7 +10,7 @@ Claude Code 또는 Codex로 1인 개발회사를 운영하는 키트. 당신은 
 2. 그 폴더에서 Claude Code를 열고 이렇게 말한다:
    > SETUP.md 읽고 세팅해줘
 
-직접 하려면 `./claude/install.sh`. 지침이 "설치돼 있으면" 쓰는 외부 플러그인(최신 웹 플랫폼 가이드, Anthropic Security Guidance, Playwright CLI)은 선택이고 `./claude/plugins.sh`(Codex는 `./codex/plugins.sh`)로 설치한다. **Codex**를 쓰면 `./codex/install.sh`를 실행하고 아래 "Codex로 쓰기"를 본다. Windows는 Git Bash에서 같은 방법으로 하고, 주의할 점은 SETUP.md "Windows에서 세팅하기"에 있다.
+직접 하려면 `./claude/install.sh`. 지침이 "설치돼 있으면" 쓰는 외부 플러그인(최신 웹 플랫폼 가이드, Anthropic Security Guidance, Playwright CLI. Codex는 Security Guidance 대신 OpenAI Codex Security)은 선택이고 `./claude/plugins.sh`(Codex는 `./codex/plugins.sh`)로 설치한다. **Codex**를 쓰면 `./codex/install.sh`를 실행하고 아래 "Codex로 쓰기"를 본다. Windows는 Git Bash에서 같은 방법으로 하고, 주의할 점은 SETUP.md "Windows에서 세팅하기"에 있다.
 
 ## 새 프로젝트 시작
 
@@ -110,4 +110,4 @@ Claude Code 또는 Codex로 1인 개발회사를 운영하는 키트. 당신은 
 
 MIT
 
-외부 플러그인: `claude/plugins.sh`, `codex/plugins.sh`가 설치하는 선택 플러그인은 이 저장소에 들어 있지 않다. 각자의 원본에서 받으며 각자의 라이선스를 따른다: modern-web-guidance (Apache-2.0), Security Guidance (Apache-2.0), Playwright CLI (Apache-2.0, Microsoft). 이름은 설명용으로만 쓰며, 키트는 그 소유자와 관계가 없고 보증받지 않았다. 키트는 이것들 없이도 동작한다.
+외부 플러그인: `claude/plugins.sh`, `codex/plugins.sh`가 설치하는 선택 플러그인은 이 저장소에 들어 있지 않다. 각자의 원본에서 받으며 각자의 라이선스를 따른다: modern-web-guidance (Apache-2.0), Security Guidance (Apache-2.0), Playwright CLI (Apache-2.0, Microsoft), Codex Security (OpenAI, OpenAI 플러그인 마켓플레이스에서 OpenAI 약관에 따라 설치). 이름은 설명용으로만 쓰며, 키트는 그 소유자와 관계가 없고 보증받지 않았다. 키트는 이것들 없이도 동작한다.
