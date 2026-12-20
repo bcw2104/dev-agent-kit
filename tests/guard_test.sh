@@ -38,6 +38,8 @@ const cases = [
   ["implementer gh pr create", bash("be-api", "gh pr create --fill"), "deny"],
   ["subagent switches branch", bash("fe-feature", "git switch -c feat"), "deny"],
   ["implementer creates branch", bash("be-api", "git branch feat-x"), "deny"],
+  ["qa commit with full git path", bash("qa", "/usr/bin/git commit -m x"), "deny"],
+  ["security-reviewer escapes its folder with ..", write("security-reviewer", "/p/docs/security/../../src/auth.js"), "deny"],
   ["implementer deletes branch", bash("be-api", "git branch -D feat-x"), "deny"],
   ["implementer creates tag", bash("infra", "git tag v1.0"), "deny"],
   ["implementer pushes to another branch", bash("be-api", "git push origin HEAD:main"), "deny"],

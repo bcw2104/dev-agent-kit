@@ -201,6 +201,11 @@ node "$ROOT/shared/stack-check/check.js" "$T/mine-claude" >/dev/null || fail "st
 node "$ROOT/shared/stack-check/check.js" "$KC" >/dev/null || fail "stack-check failed on a Korean project"
 node "$ROOT/shared/stack-check/check.js" "$KX" >/dev/null || fail "stack-check failed on a Korean Codex project"
 node "$ROOT/shared/stack-check/check.js" "$X" >/dev/null || fail "stack-check failed on an English Codex project"
+# Flutter has ios/ and android/ folders too: it must be read as flutter, not native. A broken symlink must not crash the walk
+F="$T/flutter"; mkdir -p "$F/android/app" "$F/ios/Runner.xcodeproj"; printf 'dependencies:\n  flutter:\n    sdk: flutter\n' > "$F/pubspec.yaml"
+echo 'plugins { id("com.android.application") }' > "$F/android/app/build.gradle.kts"; ln -s missing-target "$F/.env"
+FO="$(node "$ROOT/shared/stack-check/check.js" "$F")" || fail "stack-check crashed on a broken symlink"
+echo "$FO" | grep -q '^| Mobile | - | flutter |' || fail "stack-check must read a Flutter project as flutter"
 rm -rf "$DEV_AGENT_KIT_LOCAL"
 echo "ok - my stack, stack-check in both languages"
 echo "all passed"

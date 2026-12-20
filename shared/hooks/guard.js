@@ -29,7 +29,7 @@ const WRITE_SCOPE = {
 };
 
 // Skip git global options (-C path, -c key=value, ...) and look at the subcommand. Also catches commands inside quotes or $( (bash -c "git push")
-const GIT = String.raw`(?:^|[\s;&|(\`"'])git(?:\s+-[Cc]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+`;
+const GIT = String.raw`(?:^|[\s;&|(\`"'/])git(?:\s+-[Cc]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+`;
 // Banned for every kit agent: commands that change branches or history
 const GIT_BRANCH = new RegExp(GIT + String.raw`(?:merge|rebase|switch|checkout|reset|cherry-pick|revert|am|pull|stash(?!\s+(?:list|show)\b))\b`);
 // Banned for every kit agent: creating, deleting or renaming branches and tags. Listing (git branch, -a, --list, git tag -l) is allowed
@@ -73,7 +73,7 @@ function decide(input) {
   for (const file of scope ? files : []) {
     const rel = toRel(file, input.cwd || process.cwd());
     // Works from subfolders too: passes if an allowed folder appears in the path (e.g. cwd=backend/, file=../docs/security/x)
-    const norm = "/" + file.replace(/\\/g, "/").replace(/^\.\//, "");
+    const norm = "/" + path.posix.normalize(file.replace(/\\/g, "/"));  // resolves .. so docs/security/../../src is caught
     if (!scope.some((p) => norm.includes("/" + p))) {
       return `${agent} does not edit files outside ${scope.join(", ")} (docs/rules/ownership.md). If ${rel} needs a change, hand it to its owner under "Requests" in the report.`;
     }

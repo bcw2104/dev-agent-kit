@@ -10,7 +10,7 @@ const read = (p) => (exists(p) ? fs.readFileSync(p, "utf8") : "");
 const size = (p) => (exists(p) ? fs.statSync(p).size : 0);
 const walk = (d, ok = () => true) => (exists(d) ? fs.readdirSync(d).flatMap((x) => {
   if (["node_modules", ".git", "build", "dist", ".venv"].includes(x)) return [];
-  const p = path.join(d, x); return fs.statSync(p).isDirectory() ? walk(p, ok) : ok(p) ? [p] : [];
+  const p = path.join(d, x); return fs.lstatSync(p).isDirectory() ? walk(p, ok) : ok(p) ? [p] : [];
 }) : []);
 const issues = [];
 
@@ -54,7 +54,9 @@ console.log(`| Frontend | ${pick(/^frontend-|^frontend-conventions$/)} | ${feRea
 const mobDir = (pl) => [P("mobile", pl), P(pl)].find((d) => exists(d));
 const isIos = (d) => d && fs.readdirSync(d).some((f) => f.endsWith(".xcodeproj") || f.endsWith(".xcworkspace") || f === "Package.swift");
 const isAndroid = (d) => d && /com\.android\.(application|library)/.test(read(path.join(d, "app/build.gradle.kts")) + read(path.join(d, "app/build.gradle")) + read(path.join(d, "build.gradle.kts")) + read(path.join(d, "build.gradle")));
-const mobileReal = [isIos(mobDir("ios")) && "ios", isAndroid(mobDir("android")) && "android"].filter(Boolean);
+// Flutter projects also contain ios/ and android/ folders, so check pubspec.yaml first
+const isFlutter = [P("mobile"), proj].some((d) => /^\s*flutter:/m.test(read(path.join(d, "pubspec.yaml"))));
+const mobileReal = isFlutter ? ["flutter"] : [isIos(mobDir("ios")) && "ios", isAndroid(mobDir("android")) && "android"].filter(Boolean);
 console.log(`| Mobile | ${pick(/^mobile-/)} | ${mobileReal.join("+") || (exists(P("mobile")) ? "mobile/ exists (unidentified)" : "none")} | ${mobileReal.length ? mobileReal.map((m) => skillFor("mobile", m)).join(", ") : "-"} |`);
 console.log(`| Other skills | ${skills.filter((s) => !/^(backend|db|frontend|mobile)-|-conventions$/.test(s)).join(", ") || "-"} | | |`);
 if (skills.some((s) => /-conventions$/.test(s))) issues.push("One rule skill covers several areas (*-conventions). Judge by startup cost whether roles preload areas they do not use");
@@ -97,25 +99,27 @@ if (unknownReports.length) issues.push(`Reports from agents with no definition: 
 // 3. Plugin skills the agents point to and their state in this project
 //    Evidence from several places: `claude plugin list --json` (cwd=project, user and project scope), installed_plugins.json,
 //    enabledPlugins in settings*.json (explicit true/false), claude.ai account sync (plugins/synced), cache folder (plugins/cache)
-const CFG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
-const absProj = path.resolve(proj);
 const plug = {};  // name -> { state, dirs: [] }
-const note = (name, state, dir) => { const e = (plug[name] = plug[name] || { state: new Set(), dirs: [] }); e.state.add(state); if (dir) e.dirs.push(dir); };
-const fromEntries = (list) => { for (const e of list) {
-  const name = String(e.id || "").split("@")[0]; if (!name) continue;
-  const here = e.scope === "user" || path.resolve(e.projectPath || "") === absProj;
-  if (here) note(name, e.enabled === false ? "disabled" : `installed (${e.scope})`, e.installPath);
-} };
-try { fromEntries(JSON.parse(require("child_process").execFileSync("claude", ["plugin", "list", "--json"], { cwd: absProj, timeout: 20000, stdio: ["ignore", "pipe", "ignore"] }).toString())); } catch {}
-try { const j = JSON.parse(read(path.join(CFG, "plugins/installed_plugins.json"))); for (const [id, arr] of Object.entries(j.plugins || {})) fromEntries((Array.isArray(arr) ? arr : [arr]).map((x) => ({ id, enabled: true, ...x }))); } catch {}
-for (const f of [path.join(CFG, "settings.json"), P(".claude/settings.json"), P(".claude/settings.local.json")]) {
-  try { for (const [id, on] of Object.entries(JSON.parse(read(f)).enabledPlugins || {})) note(id.split("@")[0], on ? `enabled (${path.basename(path.dirname(f)) === ".claude" && f.startsWith(absProj) ? "project settings" : "user settings"})` : "disabled (settings)"); } catch {}
-}
-for (const base of [path.join(CFG, "plugins/synced"), path.join(CFG, "plugins/cache")]) {
-  for (const pj of walk(base, (p) => p.endsWith(path.join(".claude-plugin", "plugin.json")))) {
-    let name; try { name = JSON.parse(read(pj)).name; } catch {}
-    const dir = path.dirname(path.dirname(pj));
-    if (name) note(name, base.endsWith("synced") ? "account sync" : "in cache", dir);
+if (!CODEX) {  // the plugin table is Claude-only, so Codex projects skip the slow claude plugin list call
+  const CFG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
+  const absProj = path.resolve(proj);
+  const note = (name, state, dir) => { const e = (plug[name] = plug[name] || { state: new Set(), dirs: [] }); e.state.add(state); if (dir) e.dirs.push(dir); };
+  const fromEntries = (list) => { for (const e of list) {
+    const name = String(e.id || "").split("@")[0]; if (!name) continue;
+    const here = e.scope === "user" || path.resolve(e.projectPath || "") === absProj;
+    if (here) note(name, e.enabled === false ? "disabled" : `installed (${e.scope})`, e.installPath);
+  } };
+  try { fromEntries(JSON.parse(require("child_process").execFileSync("claude", ["plugin", "list", "--json"], { cwd: absProj, timeout: 20000, stdio: ["ignore", "pipe", "ignore"] }).toString())); } catch {}
+  try { const j = JSON.parse(read(path.join(CFG, "plugins/installed_plugins.json"))); for (const [id, arr] of Object.entries(j.plugins || {})) fromEntries((Array.isArray(arr) ? arr : [arr]).map((x) => ({ id, enabled: true, ...x }))); } catch {}
+  for (const f of [path.join(CFG, "settings.json"), P(".claude/settings.json"), P(".claude/settings.local.json")]) {
+    try { for (const [id, on] of Object.entries(JSON.parse(read(f)).enabledPlugins || {})) note(id.split("@")[0], on ? `enabled (${path.basename(path.dirname(f)) === ".claude" && f.startsWith(absProj) ? "project settings" : "user settings"})` : "disabled (settings)"); } catch {}
+  }
+  for (const base of [path.join(CFG, "plugins/synced"), path.join(CFG, "plugins/cache")]) {
+    for (const pj of walk(base, (p) => p.endsWith(path.join(".claude-plugin", "plugin.json")))) {
+      let name; try { name = JSON.parse(read(pj)).name; } catch {}
+      const dir = path.dirname(path.dirname(pj));
+      if (name) note(name, base.endsWith("synced") ? "account sync" : "in cache", dir);
+    }
   }
 }
 const hasSkill = (name, skill) => (plug[name] ? plug[name].dirs : []).some((d) => exists(path.join(d, "skills", skill, "SKILL.md")));

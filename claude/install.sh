@@ -64,7 +64,7 @@ while IFS= read -r p; do
   mkdir -p "$(dirname "$dst")"; cp "$TMP" "$dst"; echo "+ $p"
 done < <(cd "$SKILLS_SRC" && find skills -type f ! -name .DS_Store ! -name Thumbs.db ! -name desktop.ini | sort)
 
-# 2. settings.json: merge permission rules and env, register the guard hook
+# 2. settings.json: merge permission rules, register the guard hook
 node -e '
   const fs = require("fs"), path = require("path");
   const [settingsPath, rulesPath, guardPath, backupPath] = process.argv.slice(1);
@@ -80,7 +80,6 @@ node -e '
     const cur = (p[k] || []).filter(r => !remove.has(r) || want.includes(r));
     p[k] = cur.concat(want.filter(r => !cur.includes(r)));
   }
-  if (rules.env) s.env = { ...(s.env || {}), ...rules.env };
   // guard hook: keep exactly one, pointing to the current bundle
   const strip = (list, mark) => (list || [])
     .map(e => ({ ...e, hooks: (e.hooks || []).filter(h => !String(h.command || "").includes(mark)) }))
@@ -95,7 +94,7 @@ node -e '
   if (JSON.stringify(s) !== before) {
     if (raw) { fs.mkdirSync(path.dirname(backupPath), { recursive: true }); fs.copyFileSync(settingsPath, backupPath); }
     fs.writeFileSync(settingsPath, JSON.stringify(s, null, 2) + "\n");
-    console.log("~ settings.json: permission rules, env and guard hook applied");
+    console.log("~ settings.json: permission rules and guard hook applied");
   }
 ' "$CLAUDE_DIR/settings.json" "$KIT_DIR/claude/global/settings/permissions.json" "$RUNTIME/shared/hooks/guard.js" "$BACKUP_DIR/settings.json"
 
